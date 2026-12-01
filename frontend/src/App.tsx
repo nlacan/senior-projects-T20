@@ -1,3 +1,11 @@
+/**
+ * App.tsx is the main entry point for the app. It defines the routes for the 
+ * app and which components to render for each URL. It uses ProtectedRoute to 
+ * protect certain routes from being accessed by users who are not logged in. 
+ * It does not reload the page when navigating between routes. Instead it 
+ * renders the new component in place of the old one.
+ */
+
 import { Navigate, Route, Routes } from 'react-router'
 import ProtectedRoute from './components/ProtectedRoute'
 import CreateProfile from './pages/CreateProfile'
@@ -9,7 +17,7 @@ import RegisterUser from './pages/RegisterUser'
 export default function App() {
   return (
     <Routes>
-      {/* anyone can see these */}
+      {/* anyone can see these, no login required */}
       <Route path="/" element={<Home />} />
       <Route path="/register" element={<RegisterUser />} />
       <Route path="/login" element={<LoginUser />} />
