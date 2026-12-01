@@ -6,6 +6,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { login, saveTokens } from '../api'
+import './AuthForm.css'
 
 export default function LoginUser() {
     const navigate = useNavigate()
@@ -28,31 +29,35 @@ export default function LoginUser() {
     }
 
     return (
-        <form onSubmit={handleSubmit}>
-            <h2>Log in</h2>
-            <p>
-                <input
-                    type="email"
-                    placeholder="Email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                />
-            </p>
-            <p>
-                <input
-                    type="password"
-                    placeholder="Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                />
-            </p>
-            {error && <p style={{ color: 'crimson' }}>{error}</p>}
-            <button type="submit">Log in</button>
-            <p>
-                Need an account? <Link to="/register">Register</Link>
-            </p>
-        </form>
+        <div className="auth-page">
+            <div className="auth-card">
+                <h2>Log in</h2>
+                <form onSubmit={handleSubmit}>
+                    <div className="auth-field">
+                        <input
+                            type="email"
+                            placeholder="Email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
+                        />
+                    </div>
+                    <div className="auth-field">
+                        <input
+                            type="password"
+                            placeholder="Password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            required
+                        />
+                    </div>
+                    {error && <p className="auth-error">{error}</p>}
+                    <button type="submit" className="auth-button">Log in</button>
+                </form>
+                <p className="auth-footer">
+                    Need an account? <Link to="/register">Register</Link>
+                </p>
+            </div>
+        </div>
     )
 }

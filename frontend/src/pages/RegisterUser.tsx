@@ -6,6 +6,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { login, register, saveTokens } from '../api'
+import './AuthForm.css'
 
 export default function RegisterUser() {
     const navigate = useNavigate()
@@ -37,31 +38,35 @@ export default function RegisterUser() {
     }
 
     return (
-        <form onSubmit={handleSubmit}>
-            <h2>Register</h2>
-            <p>
-                <input
-                    type="email"
-                    placeholder="Email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                />
-            </p>
-            <p>
-                <input
-                    type="password"
-                    placeholder="Password (at least 8 characters)"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                />
-            </p>
-            {error && <p style={{ color: 'crimson' }}>{error}</p>}
-            <button type="submit">Register</button>
-            <p>
-                Already have an account? <Link to="/login">Log in</Link>
-            </p>
-        </form>
+        <div className="auth-page">
+            <div className="auth-card">
+                <h2>Register</h2>
+                <form onSubmit={handleSubmit}>
+                    <div className="auth-field">
+                        <input
+                            type="email"
+                            placeholder="Email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
+                        />
+                    </div>
+                    <div className="auth-field">
+                        <input
+                            type="password"
+                            placeholder="Password (at least 8 characters)"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            required
+                        />
+                    </div>
+                    {error && <p className="auth-error">{error}</p>}
+                    <button type="submit" className="auth-button">Register</button>
+                </form>
+                <p className="auth-footer">
+                    Already have an account? <Link to="/login">Log in</Link>
+                </p>
+            </div>
+        </div>
     )
 }
