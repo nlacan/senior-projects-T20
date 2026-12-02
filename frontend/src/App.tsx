@@ -1,5 +1,5 @@
 /**
- * App.tsx is the main entry point for the app. It defines the routes for the 
+ * App.tsx is the actual main component for the app. It defines the routes for the 
  * app and which components to render for each URL. It uses ProtectedRoute to 
  * protect certain routes from being accessed by users who are not logged in. 
  * It does not reload the page when navigating between routes. Instead it 
@@ -24,13 +24,15 @@ export default function App() {
       <Route path="/login" element={<LoginUser />} />
 
       {/* only logged-in users can see these (others are sent to /login) */}
+      {/* the ProtectedRoute component checks if the user is logged in, and if not, redirects to /login */}
       <Route element={<ProtectedRoute />}>
+        {/* child routes protected by ProtectedRoute */}
         <Route path="/create-profile" element={<CreateProfile />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/programs" element={<ProgramsList />} />
       </Route>
 
-      {/* any other address goes back to the home page */}
+      {/* catcher for any other address goes back to the home page */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

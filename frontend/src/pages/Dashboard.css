@@ -83,9 +83,29 @@
 
 .profile-box p {
     margin: 0.25rem 0;
+    text-align: center;
 }
 
 .todo-label {
     margin-top: 0.75rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.selected-program-label {
+    margin-top: 0.75rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.selected-term-label {
+    margin-top: 0.75rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.selected-upcoming-meetings-label {
+    margin-top: 0.75rem;
+    font-size: 1.1rem;
     font-weight: 600;
 }

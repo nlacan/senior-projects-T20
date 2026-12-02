@@ -1,4 +1,8 @@
-// Dashboard.tsx
+/**
+ * Dashboard.tsx is the main page for the user after logging in. Displays a welcome message,
+ * a grid of buttons for different features, and a profile summary with upcoming meetings.
+ */
+
 import { useNavigate } from 'react-router'
 import './Dashboard.css'
 
@@ -17,7 +21,7 @@ export default function Dashboard() {
 
     return (
         <div className="dashboard-page">
-            <header className="dashboard-header">Hello User</header>
+            <header className="dashboard-header">Welcome Back, </header>
 
             <div className="dashboard-body">
                 <div className="dashboard-left">
@@ -40,15 +44,14 @@ export default function Dashboard() {
                     </div>
 
                     <div className="dashboard-box profile-box">
-                        <p>Selected Program: {mockProfile.selectedProgram}</p>
-                        <p>Selected Term: {mockProfile.selectedTerm}</p>
-                        <p>Upcoming Meetings: {mockProfile.upcomingMeetings}</p>
+                        <p className="selected-program-label">Selected Program:</p>
+                        <p>{mockProfile.selectedProgram}</p>
+                        <p className="selected-term-label">Selected Term:</p>
+                        <p>{mockProfile.selectedTerm}</p>
+                        <p className="selected-upcoming-meetings-label">Upcoming Meetings:</p>
+                        <p>{mockProfile.upcomingMeetings}</p>
                         <p className="todo-label">TO DO:</p>
-                        <ul>
-                            {mockProfile.incompleteSections.map((item) => (
-                                <li key={item}>{item}</li>
-                            ))}
-                        </ul>
+                        <p> Nothing yet</p>
                     </div>
                 </div>
             </div>

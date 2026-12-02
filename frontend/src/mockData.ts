@@ -1,5 +1,11 @@
-// mockData.ts
-// placeholder data standing in for what the backend will eventually provide
+/**
+ * mockData.ts contains mock data for testing and dev of frontend 
+ * components. Not used in production
+ */
+
+// ==============================================
+// shapes of static mock data
+// ==============================================
 
 export interface Program {
     id: string
@@ -17,6 +23,10 @@ export interface Scholarship {
     major: string
     amount: number
 }
+
+// ==============================================
+// actual mock data
+// ==============================================
 
 export const mockPrograms: Program[] = [
     { id: '1', name: 'Study in Tokyo', country: 'Japan', term: 'Fall 2027', cost: 12000 },
