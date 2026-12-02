@@ -64,18 +64,24 @@ export default function Dashboard() {
 
     return (
         <div className="dashboard-page">
-            <header className="dashboard-header">Welcome Back, </header>
+            <header className="dashboard-header">Welcome Back, {firstName}</header>
+
             <div className="dashboard-body">
                 <div className="dashboard-left">
-                    <div className="dashboard-grid">
-                        <button className="dashboard-card" onClick={() => navigate('/programs')}>Programs</button>
-                        <button className="dashboard-card" onClick={() => navigate('/visa-planner')}>Visa Planner</button>
-                        <button className="dashboard-card" disabled>Budget Calculator</button>
-                        <button className="dashboard-card" onClick={() => navigate('/book-appointment')}>Book Advisor Appointment</button>
-                        <button className="dashboard-card" disabled>Scholarship Matcher</button>
-                        <button className="dashboard-card" disabled>Packing Checklist</button>
-                        <button className="dashboard-card" disabled>Discussion Board</button>
-                        <button className="dashboard-card" disabled>Export Summary PDF</button>
+                    <div className="dashboard-left-box">
+                        <div className="box-header-bar">What would you like to do?</div>
+                        <div className="dashboard-grid-area">
+                            <div className="dashboard-grid">
+                                <button className="dashboard-card" onClick={() => navigate('/programs')}>Programs</button>
+                                <button className="dashboard-card" onClick={() => navigate('/visa-planner')}>Visa Planner</button>
+                                <button className="dashboard-card" disabled>Budget Calculator</button>
+                                <button className="dashboard-card" onClick={() => navigate('/book-appointment')}>Book Advisor Appointment</button>
+                                <button className="dashboard-card" disabled>Scholarship Matcher</button>
+                                <button className="dashboard-card" disabled>Packing Checklist</button>
+                                <button className="dashboard-card" disabled>Discussion Board</button>
+                                <button className="dashboard-card" disabled>Export Summary PDF</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
