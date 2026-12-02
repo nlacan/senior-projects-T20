@@ -1,0 +1,111 @@
+/* Dashboard.css */
+.dashboard-page {
+    width: 100%;
+    padding: 0 1.5rem 2rem;
+    background-color: #a9d6f5;
+    min-height: 100vh;
+    box-sizing: border-box;
+}
+
+.dashboard-header {
+    background-color: #3d6d87;
+    color: white;
+    padding: 1rem;
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    margin: 0 0 1rem;
+}
+
+.dashboard-body {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.dashboard-left {
+    flex: 0 0 70%;
+}
+
+.dashboard-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+}
+
+.dashboard-card {
+    aspect-ratio: 1;
+    background-color: #f5d976;
+    border: 2px solid #3d6d87;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #1f3b4d;
+    cursor: pointer;
+}
+
+.dashboard-card:disabled {
+    background-color: #d4dde3;
+    color: #8a97a0;
+    border-color: #9ca3af;
+    cursor: not-allowed;
+}
+
+.dashboard-box {
+    background-color: #c3e3fa;
+    border: 2px solid #3d6d87;
+    border-radius: 8px;
+    padding: 1rem;
+    color: #1f3b4d;
+}
+
+.counter-box {
+    text-align: center;
+}
+
+.counter-box h3 {
+    font-size: 0.85rem;
+    margin: 0 0 0.5rem;
+}
+
+.counter-number {
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+.profile-box p {
+    margin: 0.25rem 0;
+    text-align: center;
+}
+
+.todo-label {
+    margin-top: 0.75rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.selected-program-label {
+    margin-top: 0.75rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.selected-term-label {
+    margin-top: 0.75rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.selected-upcoming-meetings-label {
+    margin-top: 0.75rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
