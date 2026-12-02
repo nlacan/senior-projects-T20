@@ -77,7 +77,7 @@ export default function Dashboard() {
                                 <button className="dashboard-card" disabled>Budget Calculator</button>
                                 <button className="dashboard-card" onClick={() => navigate('/book-appointment')}>Book Advisor Appointment</button>
                                 <button className="dashboard-card" disabled>Scholarship Matcher</button>
-                                <button className="dashboard-card" disabled>Packing Checklist</button>
+                                <button className="dashboard-card" onClick={() => navigate('/packing-list')}>Packing Checklist</button>
                                 <button className="dashboard-card" disabled>Discussion Board</button>
                                 <button className="dashboard-card" disabled>Export Summary PDF</button>
                             </div>
