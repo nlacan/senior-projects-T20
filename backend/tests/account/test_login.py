@@ -25,13 +25,13 @@ class UserDetailViewTests(APITestCase):
     def test_get_user_profile_authenticated(self):
         """Ensure an authenticated user can successfully fetch their profile data."""
         
-        # 3. Authenticate the test client using force_authenticate (or by obtaining a token)
+        # Authenticate the test client using force_authenticate (or by obtaining a token)
         self.client.force_authenticate(user=self.user)
 
-        # 4. Make a GET request to the profile endpoint
+        # Make a GET request to the profile endpoint
         response = self.client.get(self.profile_url)
 
-        # 5. Assertions
+        # Assertions
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data['email'], 'testuser@example.com')
         self.assertEqual(response.data['first_name'], 'Pls')
@@ -43,13 +43,13 @@ class UserDetailViewTests(APITestCase):
         # Do NOT authenticate the client
         response = self.client.get(self.profile_url)
 
-        # Should be forbidden or unauthorized (depending on your permission_classes)
+        # Should be forbidden or unauthorized
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_post_user_error(self):
         """Ensure wrong method on API call returns error code"""
         
-        # Authenticate the test client using force_authenticate (or by obtaining a token)
+        # Authenticate the test client using force_authenticate
         self.client.force_authenticate(user=self.user)
 
         # Make a POST request to the profile endpoint
