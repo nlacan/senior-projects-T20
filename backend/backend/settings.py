@@ -62,6 +62,7 @@ INSTALLED_APPS = [
 
     # Custom Apps
     "account",
+    "program",
 ]
 
 MIDDLEWARE = [
