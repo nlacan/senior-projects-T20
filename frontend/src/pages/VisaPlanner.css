@@ -1,0 +1,46 @@
+.visa-planner-page {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    min-height: 100vh;
+    padding: 60px 20px;
+    text-align: center;
+    color:#1f3b4d;
+    background-color: #a9d6f5;
+    gap: 16px;
+}
+
+.visa-header {
+    color:#1f3b4d;
+    font-size: 2rem;
+    margin-bottom: 8px;
+}
+.visa-description {
+    max-width: 600px;
+    font-size: 1.1rem;
+    color: #1f3b4d;
+    line-height: 1.5;
+}
+.visa-planner-button {
+    display: inline-block;
+    padding: 14px 28px;
+    background-color: #f5d976;
+    color: #000000;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+    transition: background-color 0.2s ease;
+}
+
+.visa-planner-button:hover {
+    background-color: #d3b239;
+}
+
+.back-link {
+    margin-top: 24px;
+    color: #0066cc;
+    text-decoration: underline;
+}

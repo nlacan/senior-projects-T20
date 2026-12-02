@@ -22,12 +22,11 @@ export default function Dashboard() {
     return (
         <div className="dashboard-page">
             <header className="dashboard-header">Welcome Back, </header>
-
             <div className="dashboard-body">
                 <div className="dashboard-left">
                     <div className="dashboard-grid">
                         <button className="dashboard-card" onClick={() => navigate('/programs')}>Programs</button>
-                        <button className="dashboard-card" disabled>Visa Planner</button>
+                        <button className="dashboard-card" onClick={() => navigate('/visa-planner')}>Visa Planner</button>
                         <button className="dashboard-card" disabled>Budget Calculator</button>
                         <button className="dashboard-card" disabled>Book Advisor Appointment</button>
                         <button className="dashboard-card" disabled>Scholarship Matcher</button>
