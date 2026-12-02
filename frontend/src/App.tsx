@@ -14,6 +14,8 @@ import Home from './pages/Home'
 import LoginUser from './pages/LoginUser'
 import RegisterUser from './pages/RegisterUser'
 import ProgramsList from './pages/ProgramsList'
+import VisaPlanner from './pages/VisaPlanner'
+import BookAppointment from './pages/BookAppointment'
 
 export default function App() {
   return (
@@ -30,6 +32,8 @@ export default function App() {
         <Route path="/create-profile" element={<CreateProfile />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/programs" element={<ProgramsList />} />
+        <Route path="/visa-planner" element={<VisaPlanner />} />
+        <Route path="/book-appointment" element={<BookAppointment />} />
       </Route>
 
       {/* catcher for any other address goes back to the home page */}
