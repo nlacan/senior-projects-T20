@@ -1,11 +1,10 @@
-from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
-from rest_framework.response import Response
+from rest_framework import generics
+from .serializers import ProgramSerializer
 
-@api_view(['GET'])
-@permission_classes([IsAuthenticated])
-def programCatalogView(request):
-  return Response({
-        "status": "ok",
-        "data": "Programs"
-    })
+class programCatalogView(generics.RetrieveAPIView):
+    serializer_class = ProgramSerializer
+    permission_classes = [IsAuthenticated] 
+
+    def get_object(self):
+        return self.request.user

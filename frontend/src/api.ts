@@ -1,42 +1,106 @@
-// communication to the backend lives here
-// for local dev: set VITE_USE_MOCK=true in frontend/.env to work without the Django backend running
-const API: string = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
-const USE_MOCK: boolean = import.meta.env.VITE_USE_MOCK === 'true'
+/**
+ * api.ts contains functions for making requests to the backend API. It 
+ * handles both real requests to the Django backend and mock requests for 
+ * local development. It also provides functions for saving and clearing 
+ * authentication tokens in localStorage.
+ */
 
-// TODO: need to confirm actual login and register paths with daniel
-const LOGIN_PATH = '/account/token/'
-const REGISTER_PATH = '/register/'  
-const AUTH_SCHEME = 'Bearer'
+// environment variables for the backend API URL and whether to use mock data
+// NOTE for local dev: set VITE_USE_MOCK=true in frontend/.env to work with mock data
+const API: string = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'  // default to localhost if not set in .env
+const USE_MOCK: boolean = import.meta.env.VITE_USE_MOCK === 'true'           // check against env variable
 
-// TODO: what the backend sends back after a successful login (i think? confirm with daniel)
-// TODO: also need to know what errors look like and handle CORS
+// endpoints and auth scheme for specific actions from the backend
+const LOGIN_PATH = '/account/token/'    // get token for login
+const REGISTER_PATH = '/register/'      // register a new user, but no token because the user is not logged in yet
+const AUTH_SCHEME = 'Bearer'            // auth header for the backend
+
+// ===============================================================================
+// interfaces for the shape of the payloads sent to and received from the backend
+// ===============================================================================
+
+// the backend sends back access and refresh tokens when logging in
 export interface AuthTokens {
-    access: string
-    refresh: string
+    access: string     // access token for authenticating requests, lasts for a short time. checked by the backend for every request
+    refresh: string    // refresh token for getting a new access token, lasts for a long time. used everytime the access token expires, so the user doesn't have to log in again
 }
 
-// the app checks the token to know if someone is logged in, so the access token is saved under that name
+// options for fetch requests
+interface RequestOptions {
+    method?: string    // GET, POST, etc.
+    body?: string      // JSON string for POST/PUT requests
+}
+
+// ===============================================================================
+// functions handling localStorage for saving and clearing tokens
+// ===============================================================================
+
+// the app checks the token to know if someone is logged in, so save in localStorage
 export function saveTokens(tokens: AuthTokens): void {
     localStorage.setItem('token', tokens.access)
     localStorage.setItem('refresh', tokens.refresh)
 }
-
+// clear the tokens when logging out
 export function clearTokens(): void {
     localStorage.removeItem('token')
     localStorage.removeItem('refresh')
 }
 
-interface RequestOptions {
-    method?: string
-    body?: string
+// ===========================================================================================
+// functions handling all real requests to the backend, redirecting to mock requests if using
+// ============================================================================================
+
+// make a real request to django
+async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+    // use the fake backend if VITE_USE_MOCK=true, otherwise make a real request to the Django backend
+    if (USE_MOCK) return mockRequest<T>(path, options)
+
+    const token = localStorage.getItem('token')  // grab the access token from localStorage if it exists
+
+    let res: Response    // the response from the backend
+
+    try {
+        // make the request to the backend with the given path, including auth token if it exists, and the options passed in (method, body, etc.)
+        res = await fetch(`${API}${path}`, {
+            ...options,
+            headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `${AUTH_SCHEME} ${token}` } : {}),   // add the auth header 'Bearer' if the token exists
+            },
+        })
+    } catch {
+        // the request never reached the backend for some reason
+        throw new Error("Can't reach the server. Is the backend running?")   // error handled in the frontend, so the user sees a message instead of a blank page
+    }
+
+    const data: unknown = await res.json().catch(() => ({}))    // if the response is not JSON, return an empty object instead of throwing an error
+
+    if (!res.ok) throw new Error(getErrorMessage(data))    // if the response is not ok (status code 4xx or 5xx), throw an error with a readable message from the backend
+    
+    return data as T    // return payload from the backend, which is typed as T (the type of the expected response)
 }
 
-interface ApiResponse<T> {
-  status: string;
-  data: T;
+// helper for turning whatever the backend sends back into one readable message
+function getErrorMessage(data: unknown): string {
+    if (typeof data === 'object' && data !== null) {    // check if the response is an object and not null
+        const body = data as Record<string, unknown>
+        if (typeof body.error === 'string') return body.error    // if the backend sends back an 'error' field, return that
+        if (typeof body.detail === 'string') return body.detail  // if the backend sends back a 'detail' field, return that
+
+        for (const key of Object.keys(body)) {
+            const value = body[key]
+            if (typeof value === 'string') return value                                  // if the backend sends back a field with a string value, return that
+            if (Array.isArray(value) && typeof value[0] === 'string') return value[0]    // if the backend sends back a field with an array of strings, return the first string
+        }
+    }
+    return 'Something went wrong.'
 }
 
-// fake backend for my development only
+// ================================================================================================
+// fake backend for local development, so we don't have to run the Django backend
+// utilizes localStorage to store mock users and their passwords, and returns mock tokens for login
+// ================================================================================================
+
 function mockRequest<T>(path: string, options: RequestOptions = {}): T {
     const body: { email?: string; password?: string } = options.body ? JSON.parse(options.body) : {}
     const users: Record<string, string> = JSON.parse(localStorage.getItem('mock_users') || '{}')
@@ -61,53 +125,16 @@ function mockRequest<T>(path: string, options: RequestOptions = {}): T {
     throw new Error(`No mock for ${path}`)
 }
 
-// helper for turning whatever the backend sends back into one readable message
-function getErrorMessage(data: unknown): string {
-    if (typeof data === 'object' && data !== null) {
-        const body = data as Record<string, unknown>
-        if (typeof body.error === 'string') return body.error
-        if (typeof body.detail === 'string') return body.detail
-
-        for (const key of Object.keys(body)) {
-            const value = body[key]
-            if (typeof value === 'string') return value
-            if (Array.isArray(value) && typeof value[0] === 'string') return value[0]
-        }
-    }
-    return 'Something went wrong.'
-}
-
-// real requests to Django
-async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-    if (USE_MOCK) return mockRequest<T>(path, options)
-
-    const token = localStorage.getItem('token')
-
-    let res: Response
-    try {
-    res = await fetch(`${API}${path}`, {
-        ...options,
-        headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `${AUTH_SCHEME} ${token}` } : {}),
-        },
-    })
-    } catch {
-    // the request never reached the backend for some reason
-    throw new Error("Can't reach the server. Is the backend running?")
-    }
-
-    const data: unknown = await res.json().catch(() => ({}))
-    if (!res.ok) throw new Error(getErrorMessage(data))
-    return data as T
-}
+// ===============================================================================
+// below are wrappers for the specific requests the app makes to the backend
+// used by components, so they don't have to know the details of the backend API
+// ===============================================================================
 
 // register only needs to succeed, so we don't rely on what it sends back
+// makes a request expecting an email and password, and returns a promise that resolves to void if successful
 export const register = (email: string, password: string): Promise<void> =>
     request<unknown>(REGISTER_PATH, { method: 'POST', body: JSON.stringify({ email, password }) }).then(() => undefined)
 
+// login
 export const login = (email: string, password: string): Promise<AuthTokens> =>
     request<AuthTokens>(LOGIN_PATH, { method: 'POST', body: JSON.stringify({ email, password }) })
-
-export const program = (): Promise<ApiResponse<string>> =>
-    request<ApiResponse<string>>("/programs/", { method: 'GET' })
