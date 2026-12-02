@@ -168,3 +168,6 @@ CORS_ALLOWED_ORIGINS = [
 
 # Custom account AUTH model
 AUTH_USER_MODEL = 'account.User'
+
+# Github Actions
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

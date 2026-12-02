@@ -8,3 +8,10 @@ class programCatalogView(generics.RetrieveAPIView):
 
     def get_object(self):
         return self.request.user
+
+class programCatalogView(generics.CreateAPIView):
+    serializer_class = ProgramSerializer
+    permission_classes = [IsAuthenticated] 
+
+    def get_object(self):
+        return self.request.user

@@ -18,7 +18,7 @@ class StudyAbroadProgram(models.Model):
     application_deadline =models.DateField()
 
     #any extra information would be add here and be put here so descirption basically
-    descripition = models.TextField()
+    description = models.TextField()
 
     #return program wname when displaying the object
     def __str__(self):

@@ -12,7 +12,7 @@ const USE_MOCK: boolean = import.meta.env.VITE_USE_MOCK === 'true'           // 
 
 // endpoints and auth scheme for specific actions from the backend
 const LOGIN_PATH = '/account/token/'    // get token for login
-const REGISTER_PATH = '/register/'      // register a new user, but no token because the user is not logged in yet
+const REGISTER_PATH = '/account/register/'      // register a new user, but no token because the user is not logged in yet
 const AUTH_SCHEME = 'Bearer'            // auth header for the backend
 
 // ===============================================================================
