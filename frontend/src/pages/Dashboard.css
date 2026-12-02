@@ -41,6 +41,7 @@
     flex: 0 0 60%;
     display: flex;
     justify-content: center;
+    width: 100%;
     align-items: center;
 }
 
@@ -51,7 +52,9 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    width: 100%;
 }
+
 
 .dashboard-grid-area {
     display: flex;
