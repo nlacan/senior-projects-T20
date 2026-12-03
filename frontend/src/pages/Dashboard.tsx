@@ -89,7 +89,7 @@ export default function Dashboard() {
                                 <button className="dashboard-card" onClick={() => navigate('/scholarship-matcher')}>Scholarship Matcher</button>
                                 <button className="dashboard-card" onClick={() => navigate('/packing-list')}>Packing Checklist</button>
                                 <button className="dashboard-card" onClick={() => navigate('/discussion-board')}>Discussion Board</button>
-                                <button className="dashboard-card" disabled>Export Summary PDF</button>
+                                <button className="dashboard-card" onClick={() => navigate('/export-summary')}>Export Summary PDF</button>
                             </div>
                         </div>
                     </div>
