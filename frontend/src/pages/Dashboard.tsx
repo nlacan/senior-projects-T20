@@ -62,9 +62,19 @@ export default function Dashboard() {
         navigate(path)
     }
 
+    function handleLogout() {
+        localStorage.removeItem('token')
+        localStorage.removeItem('refresh')
+        navigate('/')
+    }
+
     return (
         <div className="dashboard-page">
-            <header className="dashboard-header">Welcome Back, {firstName}</header>
+            <header className="dashboard-header">
+                <span className="header-spacer" />
+                <span className="header-title">Welcome Back, {firstName}</span>
+                <button className="logout-button" onClick={handleLogout}>Logout</button>
+            </header>
 
             <div className="dashboard-body">
                 <div className="dashboard-left">
