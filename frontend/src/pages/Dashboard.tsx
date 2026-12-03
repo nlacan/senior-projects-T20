@@ -74,11 +74,11 @@ export default function Dashboard() {
                             <div className="dashboard-grid">
                                 <button className="dashboard-card" onClick={() => navigate('/programs')}>Programs</button>
                                 <button className="dashboard-card" onClick={() => navigate('/visa-planner')}>Visa Planner</button>
-                                <button className="dashboard-card" disabled>Budget Calculator</button>
+                                <button className="dashboard-card" onClick={() => navigate('/budget-calculator')}>Budget Calculator</button>
                                 <button className="dashboard-card" onClick={() => navigate('/book-appointment')}>Book Advisor Appointment</button>
-                                <button className="dashboard-card" disabled>Scholarship Matcher</button>
+                                <button className="dashboard-card" onClick={() => navigate('/scholarship-matcher')}>Scholarship Matcher</button>
                                 <button className="dashboard-card" onClick={() => navigate('/packing-list')}>Packing Checklist</button>
-                                <button className="dashboard-card" disabled>Discussion Board</button>
+                                <button className="dashboard-card" onClick={() => navigate('/discussion-board')}>Discussion Board</button>
                                 <button className="dashboard-card" disabled>Export Summary PDF</button>
                             </div>
                         </div>
