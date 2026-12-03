@@ -5,6 +5,13 @@
     background-color: #a9d6f5;
     box-sizing: border-box;
     overflow: hidden;
+    
+    /* add cloud background image */
+    background-color: #a9d6f5;
+    background-image: url('./clouds-bg.svg');
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
 }
 
 .dashboard-header {

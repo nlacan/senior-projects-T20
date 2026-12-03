@@ -5,6 +5,13 @@
     box-sizing: border-box;
     width: 100%;
     text-align: center;
+    
+    /* add cloud background image */
+    background-color: #a9d6f5;
+    background-image: url('./clouds-bg.svg');
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
 }
 .page-title {
     display: inline-block;
