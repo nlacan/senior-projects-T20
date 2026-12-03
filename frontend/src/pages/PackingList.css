@@ -39,7 +39,7 @@
 }
 
 .header-spacer {
-    width: 85px;
+    width: 115px;
 }
 
 /* Main Two-Column Grid */
@@ -73,6 +73,30 @@
     flex-shrink: 0;
     width: 100%;
     box-sizing: border-box;
+}
+
+/* Packing List Header with Right-Aligned Reset Button */
+.packing-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.reset-list-btn {
+    margin-left: auto;
+    background-color: #eaf5fd;
+    color: #1f3b4d;
+    border: 1.5px solid #1f3b4d;
+    border-radius: 6px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.reset-list-btn:hover {
+    background-color: #f5d976;
 }
 
 /* Left Column */
@@ -233,22 +257,53 @@
     text-align: left;
 }
 
+/* Item Row with Right-Aligned Remove Button */
 .item-row {
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    width: 100%;
     gap: 0.5rem;
-    cursor: pointer;
     font-size: 0.95rem;
     color: #111827;
 }
 
-.item-row input[type='checkbox'] {
+.item-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    flex: 1;
+    min-width: 0;
+}
+
+.item-label input[type='checkbox'] {
     accent-color: #111827;
     width: 15px;
     height: 15px;
     margin: 0;
     cursor: pointer;
     flex-shrink: 0;
+}
+
+.remove-item-btn {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: #6b7280;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1;
+    padding: 0.1rem 0.35rem;
+    cursor: pointer;
+    border-radius: 4px;
+    flex-shrink: 0;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.remove-item-btn:hover {
+    color: #dc2626;
+    background-color: #fee2e2;
 }
 
 /* Responsive breakpoint for narrow windows / mobile */
