@@ -6,7 +6,7 @@
     box-sizing: border-box;
     padding-bottom: 3rem;
 
-    /* add cloud background image
+    /* add cloud background image */
     background-color: #a9d6f5;
     background-image: url('./clouds-bg.svg');
     background-size: cover;

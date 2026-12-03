@@ -59,7 +59,7 @@ function loadPackingSections(programId: string | null): PackingSection[] {
     }
 }
 
-export default function ExportPDF() {
+export default function ExportSummary() {
     const profile = loadProfile()
 
     const selectedId = localStorage.getItem('selected_program')
