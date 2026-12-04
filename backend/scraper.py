@@ -1,92 +1,132 @@
-import re
 import requests
 from bs4 import BeautifulSoup
 import json
 import re
 from urllib.parse import urljoin
 
-#website URL to scrape for the Unr study aboard programs 
-url = "https://usac.edu/money-matters/program-fees"
+#website URL to scrape for the UNR engineering study abroad programs
+url = "https://www.unr.edu/engineering/student-resources/exchanges"
 
-#creates a session to maintainc cookies
+#creates a session to maintain cookies
 session = requests.Session()
 
-response = session.get(url,timeout=30)
-response.raise_for_status()  # Raise an exception for HTTP errors
+response = session.get(url, timeout=30)
+response.raise_for_status()
 
-#displays informatioin about the response
+#displays information about the response
 print("status code:", response.status_code)
 print(final_url := response.url)
 print("cookies:", list(session.cookies.keys()))
 
 soup = BeautifulSoup(response.content, "html.parser")
-#i have it save the website html sowe can inspectr and look at later in case its not something we want
-with open("programs.html", "w", encoding="utf-8") as file:
+
+#saves the website html so we can inspect it later
+with open("engineering_programs.html", "w", encoding="utf-8") as file:
     file.write(response.text)
 
 print("Tables", len(soup.find_all("table")))
 print("Links", len(soup.find_all("a")))
 
-#gets all the tables from the website
-tables = soup.find_all("table")
-#selects the second table for the 2027-28 academic year
-table = tables[1]
-rows = table.find_all("tr")
+#stores all the programs we collect
 programs = []
-country = ""
-print("Total rows:", len(rows))
-for row in rows:
-    columns = row.find_all(["td", "th"])
-    print("Columns:", len(columns))
-    print([column.get_text(" ", strip=True) for column in columns])
-    print("Links:", len(row.find_all("a")))
-#basically loops through each row in the table and gets the data we want from it, then stores it in a list of dictionaries
-for row in rows:
-    columns = row.find_all(["td", "th"])
-    if len(columns) == 3:
-        country_text = columns[0].get_text(strip=True)
-            
-        if country_text:
-            country = country_text
 
-        program_columns = columns[1]
-        fees = columns[2].get_text(" ", strip=True)
+#sections of the website that contain study abroad programs
+sections = {
+    "Academic year or semester exchanges": "Semester or Academic Year",
+    "Summer study and research opportunities": "Summer"
+}
 
-    elif len(columns) ==2:
-        program_columns = columns[0]
-        fees = columns[1].get_text(" ", strip=True)
-    else:
-        continue  # Skip rows that don't match the expected structure
-    name = program_columns.get_text(" ", strip=True)
-    if not name or not country:
-        continue  # Skip rows with missing name or country
-    link= program_columns.find("a", href=True)
-    if link is None:
-        continue  # Skip rows without a link
+#loops through each section of the website
+for section_name, term in sections.items():
+    section = None
 
-    program_url =urljoin(response.url, link['href'])
-    matches= re.findall(r"(Semester|Summer|January|Trimester)\s*:\s*\$\s*([\d,.]+)", fees, re.IGNORECASE)
+    #finds the heading for each section
+    for heading in soup.find_all("h2"):
+        if section_name.lower() in heading.get_text(" ", strip=True).lower():
+            section = heading
+            break
 
-    for term, price in matches:
-        if not re.fullmatch(r"\d+|\d{1,3}(,\d{3})+", price):
-            print("check price:", name,price)
-            continue  # Skip invalid price formats
-        cost = int(price.replace(",", ""))
-        
-    #adds each program to the list of programs
+    #skips the section if it was not found
+    if section is None:
+        print("Section not found:", section_name)
+        continue
+
+    #gets all the program links underneath the heading
+    for element in section.find_all_next(["h2", "a"]):
+
+        #stops when it reaches another section
+        if element.name == "h2":
+            break
+
+        #gets the name and link of the program
+        name = element.get_text(" ", strip=True)
+        link = element.get("href")
+
+        if not name or not link:
+            continue
+
+        #separates the country from the destination
+        parts = re.split(r"\s*[—–]\s*", name, maxsplit=1)
+
+        if len(parts) != 2:
+            continue
+
+        country = parts[0].strip()
+        destination = parts[1].strip()
+
+        #removes unnecessary text from the country
+        country = country.removeprefix("Summer in ")
+
+        #gets the city from the destination
+        city = destination.split("(")[0].strip()
+
+        #some destinations list a university instead of a city
+        if not city or city == "Dankook":
+            city = None
+
+        #gets the full URL of the program
+        program_url = urljoin(response.url, link)
+
+        #gets the location of the program
+        location = f"{city}, {country}" if city else country
+
+        #creates a small overview depending on the type of program
+        if term == "Summer":
+            overview = (
+                f"A summer study or research opportunity "
+                f"for engineering students in {location}."
+            )
+        else:
+            overview = (
+                f"An engineering exchange program in {location} "
+                f"for a semester or academic year."
+            )
+
+        #stores the wanted data for each program
         program_data = {
             "name": name,
+            "overview": overview,
             "country": country,
-            "term": term + " 2027-28",
-            "cost": cost,
+            "city": city,
+            "majors": ["Engineering"],
+            "term": term,
+            "cost": None,
             "scholarships": [],
             "budget": [],
             "url": program_url
         }
+
+        #adds each program to the list of programs
         programs.append(program_data)
+
+        print("Collected:", name)
+
+#checks if any programs were found
 if not programs:
-    raise ValueError("No programs found. ")
-#saves it to a json file cause i remeber daniel talking about needing to do this and save it for react I think
-with open("programs.json", "w", encoding="utf-8") as file:
+    raise ValueError("No programs found.")
+
+#saves it to a json file for React
+with open("engineering_programs.json", "w", encoding="utf-8") as file:
     json.dump(programs, file, indent=4, ensure_ascii=False)
+
 print("total programs scraped:", len(programs))
