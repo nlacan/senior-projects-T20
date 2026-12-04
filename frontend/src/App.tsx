@@ -16,6 +16,11 @@ import RegisterUser from './pages/RegisterUser'
 import ProgramsList from './pages/ProgramsList'
 import VisaPlanner from './pages/VisaPlanner'
 import BookAppointment from './pages/BookAppointment'
+import PackingList from './pages/PackingList'
+import ScholarshipMatcher from './pages/ScholarshipMatcher'
+import BudgetCalculator from './pages/BudgetCalculator'
+import DiscussionBoard from './pages/DiscussionBoard'
+import ExportSummary from './pages/ExportPDF'
 
 export default function App() {
   return (
@@ -34,6 +39,11 @@ export default function App() {
         <Route path="/programs" element={<ProgramsList />} />
         <Route path="/visa-planner" element={<VisaPlanner />} />
         <Route path="/book-appointment" element={<BookAppointment />} />
+        <Route path="/packing-list" element={<PackingList />} />
+        <Route path="/scholarship-matcher" element={<ScholarshipMatcher />} />
+        <Route path="/budget-calculator" element={<BudgetCalculator />} />
+        <Route path="/discussion-board" element={<DiscussionBoard />} />
+        <Route path="/export-summary" element={<ExportSummary />} />
       </Route>
 
       {/* catcher for any other address goes back to the home page */}

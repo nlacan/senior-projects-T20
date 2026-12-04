@@ -1,0 +1,120 @@
+.discussion-page {
+    min-height: 100vh;
+    background-color: #a9d6f5;
+    padding: 2rem 1.5rem 6rem;
+    box-sizing: border-box;
+    width: 100%;
+    text-align: center;
+    
+    /* add cloud background image */
+    background-color: #a9d6f5;
+    background-image: url('./clouds-bg.svg');
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+}
+.page-title {
+    display: inline-block;
+    font-size: 1.8rem;
+    background-color: #f5d976;
+    color: #1f3b4d;
+    padding: 0.6rem 1.75rem;
+    border-radius: 999px;
+    margin: 0 0 2rem;
+}
+.section-box {
+    background: #c3e3fa;
+    border: 2px solid #3d6d87;
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 0 auto 1.5rem;
+    max-width: 650px;
+    text-align: center;
+}
+.section-header-bar {
+    background-color: #3d6d87;
+    color: white;
+    font-weight: 600;
+    text-align: center;
+    padding: 0.6rem;
+    margin: -1rem -1rem 1rem;
+    border-radius: 6px 6px 0 0;
+    font-size: 1.05rem;
+}
+.compose-row {
+    display: flex;
+    gap: 0.5rem;
+}
+.compose-row input {
+    flex: 1;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #3d6d87;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: #1f3b4d;
+    font-size: 0.9rem;
+}
+.post-button {
+    padding: 0.6rem 1.25rem;
+    border: none;
+    border-radius: 999px;
+    background-color: #f5d976;
+    color: #1f3b4d;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.posts-list {
+    max-height: 400px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-right: 0.25rem;
+}
+.post-card {
+    background: #ffffff;
+    border: 2px solid #3d6d87;
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    text-align: left;
+}
+.post-author {
+    font-weight: 700;
+    color: #3d6d87;
+    margin-bottom: 0.25rem;
+    font-size: 0.9rem;
+}
+.post-text {
+    margin: 0;
+    color: #1f3b4d;
+    font-size: 0.9rem;
+}
+.back-button {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 1.5rem;
+    background-color: #f5d976;
+    color: #1f3b4d;
+    padding: 0.6rem 1.25rem;
+    border-radius: 999px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    z-index: 10;
+}
+
+.post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.5rem;
+}
+.post-tag {
+    display: inline-block;
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+}

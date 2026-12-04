@@ -1,0 +1,461 @@
+.export-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    color: #1f3b4d;
+    box-sizing: border-box;
+    padding-bottom: 3rem;
+
+    /* add cloud background image */
+    background-color: #a9d6f5;
+    background-image: url('./clouds-bg.svg');
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+}
+
+/* Top Bar */
+.export-top-bar {
+    background-color: #3d6d87;
+    color: white;
+    padding: 0.85rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.1rem;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.header-back-btn {
+    display: inline-block;
+    padding: 10px 15px;
+    background-color: #f5d976;
+    color: #000000;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+    transition: background-color 0.2s ease;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.header-back-btn:hover {
+    background-color: #d3b239;
+}
+
+.print-pdf-btn {
+    padding: 10px 18px;
+    background-color: #eaf5fd;
+    color: #1f3b4d;
+    border: 2px solid #1f3b4d;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+    transition: background-color 0.2s ease;
+}
+
+.print-pdf-btn:hover {
+    background-color: #f5d976;
+}
+
+/* Printable Letter-Style Sheet */
+.summary-sheet {
+    width: 100%;
+    max-width: 850px;
+    margin: 2rem auto 0;
+    background-color: #ffffff;
+    border: 2px solid #3d6d87;
+    border-radius: 10px;
+    padding: 2.5rem 3rem;
+    box-shadow: 0 8px 20px rgba(31, 59, 77, 0.15);
+    box-sizing: border-box;
+    text-align: left;
+}
+
+/* Document Title Header */
+.doc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 3px solid #3d6d87;
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.75rem;
+    gap: 1rem;
+}
+
+.doc-title {
+    margin: 0 0 0.25rem;
+    font-size: 1.75rem;
+    color: #1f3b4d;
+}
+
+.doc-subtitle {
+    margin: 0;
+    font-size: 1rem;
+    color: #4b6577;
+    font-weight: 500;
+}
+
+.doc-meta {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    font-size: 0.85rem;
+    color: #4b6577;
+}
+
+.doc-meta strong {
+    font-size: 0.95rem;
+    color: #1f3b4d;
+}
+
+/* Sections */
+.doc-section {
+    margin-bottom: 1.75rem;
+    break-inside: avoid;
+}
+
+.doc-section-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1.5px solid #c3e3fa;
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.35rem;
+}
+
+.doc-section-header-row .doc-section-title {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.doc-section-title {
+    font-size: 1.15rem;
+    color: #3d6d87;
+    margin: 0 0 0.85rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1.5px solid #c3e3fa;
+}
+
+.doc-empty {
+    color: #6b7280;
+    font-style: italic;
+    margin: 0.25rem 0;
+}
+
+.doc-empty-small {
+    color: #9ca3af;
+    font-size: 0.85rem;
+    font-style: italic;
+    margin: 0.25rem 0;
+}
+
+/* 1. Profile Info Grid */
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem 1.25rem;
+    background-color: #f4faff;
+    border: 1px solid #c3e3fa;
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.info-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #527185;
+    font-weight: 600;
+}
+
+.info-value {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: #1f3b4d;
+    margin-top: 0.15rem;
+}
+
+/* 2. Selected Program Banner */
+.selected-program-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #eaf5fd;
+    border: 1.5px solid #3d6d87;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    gap: 1rem;
+}
+
+.badge-planned {
+    display: inline-block;
+    background-color: #3d6d87;
+    color: white;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    margin-bottom: 0.35rem;
+}
+
+.selected-program-banner h3 {
+    margin: 0 0 0.2rem;
+    font-size: 1.15rem;
+    color: #1f3b4d;
+}
+
+.selected-program-banner p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #3d6d87;
+    font-weight: 500;
+}
+
+.program-cost-highlight {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+}
+
+.program-cost-highlight span {
+    font-size: 0.8rem;
+    color: #4b6577;
+}
+
+.program-cost-highlight strong {
+    font-size: 1.3rem;
+    color: #1f3b4d;
+}
+
+.wishlist-summary {
+    margin-top: 0.85rem;
+    padding-left: 0.25rem;
+}
+
+.wishlist-summary h4 {
+    margin: 0 0 0.35rem;
+    font-size: 0.92rem;
+    color: #4b6577;
+}
+
+.wishlist-summary ul {
+    margin: 0;
+    padding-left: 1.25rem;
+    font-size: 0.92rem;
+}
+
+/* 3 & 4. Tables & Financial Summary */
+.finance-two-col {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.doc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+.doc-table th,
+.doc-table td {
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid #d9ebf8;
+    text-align: left;
+}
+
+.doc-table th {
+    background-color: #eaf5fd;
+    color: #1f3b4d;
+    font-weight: 700;
+}
+
+.doc-table .text-right {
+    text-align: right;
+}
+
+.table-total-row td {
+    font-weight: 700;
+    border-top: 2px solid #3d6d87;
+    border-bottom: none;
+}
+
+.net-cost-card {
+    background-color: #f4faff;
+    border: 1.5px solid #3d6d87;
+    border-radius: 8px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.net-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.92rem;
+}
+
+.net-row.discount {
+    color: #15803d;
+    font-weight: 600;
+}
+
+.net-row.final {
+    border-top: 2px solid #3d6d87;
+    padding-top: 0.6rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1f3b4d;
+}
+
+/* Scholarship Status Pills */
+.status-pill {
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.status-received {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.status-applied {
+    background-color: #fef9c3;
+    color: #854d0e;
+}
+
+.status-rejected {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+/* 5. Packing Summary Grid */
+.packing-progress-tag {
+    background-color: #eaf5fd;
+    border: 1px solid #3d6d87;
+    color: #1f3b4d;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+}
+
+.packing-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+}
+
+.packing-summary-col {
+    background-color: #f9fcff;
+    border: 1px solid #c3e3fa;
+    border-radius: 6px;
+    padding: 0.65rem 0.8rem;
+}
+
+.packing-summary-col h4 {
+    margin: 0 0 0.4rem;
+    font-size: 0.9rem;
+    color: #3d6d87;
+    border-bottom: 1px solid #e0f0fc;
+    padding-bottom: 0.2rem;
+}
+
+.packing-summary-col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.packing-summary-col li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+}
+
+.check-symbol {
+    font-weight: 700;
+    color: #3d6d87;
+}
+
+.item-packed {
+    color: #6b7280;
+    text-decoration: line-through;
+}
+
+/* 6. Action List */
+.action-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    font-size: 0.92rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .summary-sheet {
+        padding: 1.5rem;
+        margin: 1rem;
+        width: auto;
+    }
+
+    .info-grid,
+    .finance-two-col,
+    .packing-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .doc-header,
+    .selected-program-banner {
+        flex-direction: column;
+    }
+
+    .doc-meta,
+    .program-cost-highlight {
+        text-align: left;
+    }
+}
+
+/* Clean Print / PDF Styling */
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    .export-page {
+        background-color: #ffffff;
+        padding: 0;
+        min-height: auto;
+    }
+
+    .summary-sheet {
+        max-width: 100%;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+    }
+}
