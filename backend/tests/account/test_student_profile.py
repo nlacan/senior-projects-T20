@@ -37,7 +37,6 @@ class StudentProfileAPITests(APITestCase):
             university_name="Universidad Complutense de Madrid",
             term="Fall 2027",
             tuition_cost=Decimal("12000.00"),
-            application_deadline=date(2027, 3, 15),
             description="Study abroad program in Madrid.",
         )
 
@@ -48,7 +47,6 @@ class StudentProfileAPITests(APITestCase):
             university_name="Institute of Science Tokyo",
             term="Fall 2027",
             tuition_cost=Decimal("11000.00"),
-            application_deadline=date(2027, 4, 1),
             description="Exchange program in Tokyo.",
         )
 
