@@ -7,4 +7,5 @@ urlpatterns = [
    
     path("programs/", include("program.urls")),
     path("account/", include("account.urls")),
+    path("discussion/", include("discussionBoard.urls")),
 ]

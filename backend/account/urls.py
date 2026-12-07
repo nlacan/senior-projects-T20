@@ -11,7 +11,10 @@ urlpatterns = [
     path("register/", UserRegisterView.as_view(), name="register"),
     path("token/", TokenObtainPairView.as_view(), name="get_token"),
     path("token/refresh/", TokenRefreshView.as_view(), name="refresh"),
+    
     path("profile/", StudentProfileRetrieveUpdateView.as_view(), name="profile"),
     path("profile/create/", StudentProfileCreateView.as_view(), name="create_student_profile"),
+
+    ## Attach a wishlist item to a student profile
     path("profile/wishlist/<int:program_id>/", WishlistItemView.as_view(), name="wishlist-item"),
 ]

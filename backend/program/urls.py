@@ -3,6 +3,9 @@ from . import views
 
 
 urlpatterns = [
+    ## Returns list of programs
     path('get', views.programGetCatalogView.as_view(), name='programList'),
+
+    ## Get weather from city and country
     path('weather', views.ProgramWeatherView.as_view(), name='programWeather'),
 ]
