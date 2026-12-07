@@ -5,5 +5,4 @@ app_name = 'program'
 
 urlpatterns = [
     path('', views.programCatalogView, name='programList'),         
-
 ]
