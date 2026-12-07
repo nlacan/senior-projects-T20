@@ -28,7 +28,7 @@ class UserRegisterViewTests(APITestCase):
         
         # Assert that the user was actually created in the database
         self.assertEqual(User.objects.count(), 1)
-        self.assertEqual(User.objects.get().email, 'newuser')
+        self.assertEqual(User.objects.get().email, 'newuser@example.com')
 
     def test_registration_missing_required_fields(self):
         """Ensure registration fails with a 400 Bad Request if fields are missing."""
