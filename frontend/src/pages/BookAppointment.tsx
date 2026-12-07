@@ -4,8 +4,14 @@ import './BookAppointment.css'
 export default function BookAppointment() {
     return (
         <div className="book-appointment-page">
-            <h2 className="book-appointment-header">Book Appointment</h2>
-            <p className="book-appointment-description">
+            <header className="book-appointment-top-bar">
+                <Link to="/dashboard" className="header-back-btn">
+                    ← Dashboard
+                </Link>
+                <span>Hello User</span>
+                <div className="header-spacer" />
+            </header>
+             <p className="book-appointment-description">
                Welcome to the Book Appointment! Here you can find information about booking appointments for different services.
                Use the filters to narrow down your search based on your destination and other criteria.
             </p>
@@ -17,9 +23,6 @@ export default function BookAppointment() {
                 >
                     Book Appointment
             </a>
-            <Link to="/dashboard" className="back-link">
-                Back to dashboard
-            </Link>
         </div>
     )
 }

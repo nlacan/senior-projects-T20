@@ -5,17 +5,43 @@
     background-color: #a9d6f5;
     box-sizing: border-box;
     overflow: hidden;
+    
+    /* add cloud background image */
+    background-color: #a9d6f5;
+    background-image: url('./clouds-bg.svg');
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
 }
 
 .dashboard-header {
     background-color: #3d6d87;
     color: white;
-    padding: 1rem;
-    text-align: center;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     font-size: 1.1rem;
     font-weight: 600;
     flex-shrink: 0;
     box-sizing: border-box;
+}
+.header-spacer {
+    width: 70px;
+}
+.header-title {
+    flex: 1;
+    text-align: center;
+}
+.logout-button {
+    background-color: #f5d976;
+    color: #1f3b4d;
+    border: none;
+    border-radius: 999px;
+    padding: 0.4rem 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.85rem;
 }
 
 .dashboard-body {
