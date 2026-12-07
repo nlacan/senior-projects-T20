@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from django.shortcuts import get_object_or_404
 from program.models import StudyAbroadProgram
+from program.serializers import ProgramSerializer
 
 User = get_user_model()
 
@@ -55,10 +56,7 @@ class WishlistItemView(APIView):
     def _get_profile(self, user):
         return get_object_or_404(
             StudentProfile.objects.select_related("user", "favorite_program").prefetch_related(
-                "favorite_program__scholarships",
-                "favorite_program__budget",
-                "wishlist_programs__scholarships",
-                "wishlist_programs__budget",
+                "wishlist_programs",
             ),
             user=user,
         )
@@ -76,4 +74,16 @@ class WishlistItemView(APIView):
         profile.wishlist_programs.remove(program)
         serializer = StudentProfileSerializer(profile)
         return Response(serializer.data, status=status.HTTP_200_OK)
-    permission_classes = [AllowAny]
+
+class WishlistListView(generics.ListAPIView):
+    serializer_class = ProgramSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        profile = get_object_or_404(
+            StudentProfile.objects.select_related("user", "favorite_program").prefetch_related(
+                "wishlist_programs",
+            ),
+            user=self.request.user,
+        )
+        return profile.wishlist_programs.all()

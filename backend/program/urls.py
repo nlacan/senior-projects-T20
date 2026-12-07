@@ -7,5 +7,6 @@ urlpatterns = [
     path('get', views.programGetCatalogView.as_view(), name='programList'),
 
     ## Get weather from city and country
-    path('weather', views.ProgramWeatherView.as_view(), name='programWeather'),
+    path('<int:pk>/weather', views.ProgramWeatherView.as_view(), name='programWeather'),
+
 ]

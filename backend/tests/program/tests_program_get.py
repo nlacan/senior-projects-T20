@@ -18,6 +18,7 @@ class ProgramTests(APITestCase):
             password="TestPassword123!"
         )
 
+
         self.program = StudyAbroadProgram.objects.create(
             title="Dresden Exchange",
             host_country="Germany",

@@ -1,62 +1,82 @@
-from unittest.mock import patch
-from django.urls import reverse
+import datetime
+from decimal import Decimal
+from unittest.mock import MagicMock, patch
+
 from django.contrib.auth import get_user_model
+from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
+
 from program.models import StudyAbroadProgram
 
 
 class ProgramWeatherTests(APITestCase):
     def setUp(self):
-        # Include the 'program:' namespace from your urls.py
-        self.weatherURL = reverse('programWeather')
-
         self.user = get_user_model().objects.create_user(
             email="programtest@example.com",
-            password="TestPassword123!"
+            password="TestPassword123!",
         )
-        # Authenticate requests since ProgramWeatherView requires IsAuthenticated
         self.client.force_authenticate(user=self.user)
 
         self.program = StudyAbroadProgram.objects.create(
             title="Dresden Exchange",
             host_country="Germany",
             host_city="Dresden",
-            term="Semester",
+            university_name="TU Dresden",
+            term="Fall 2027",
+            tuition_cost=Decimal("9500.00"),
             description="Engineering exchange program.",
-            majors=["Engineering"]
         )
+        self.weather_url = reverse("programWeather", kwargs={"pk": self.program.pk})
+
+
+
 
     @patch("program.views.fetch_weather")
-    def test_get_weather_success(self, mock_fetch_weather):
-        # Mock the external weather API response
+    def test_get_program_weather_payload_success(self, mock_fetch_weather):
         mock_fetch_weather.return_value = {
-            "temperature": 18.5,
-            "windspeed": 10.2,
-            "weathercode": 1
+            "temperature": 65.3,
+            "feels_like": 64.0,
+            "unit": "F",
+            "humidity": 48,
+            "wind_speed": 6.2,
         }
 
-        location = f"{self.program.host_city}, {self.program.host_country}"
-        response = self.client.get(self.weatherURL, {"location": location})
+        response = self.client.get(self.weather_url)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data["location"], "Dresden, Germany")
-        self.assertEqual(response.data["weather"]["temperature"], 18.5)
+        self.assertEqual(
+            response.data,
+            {
+                "program_id": self.program.id,
+                "city": "Dresden",
+                "country": "Germany",
+                "temperature": 65.3,
+                "feels_like": 64.0,
+                "unit": "F",
+                "humidity": 48,
+                "wind_speed": 6.2,
+            },
+        )
         mock_fetch_weather.assert_called_once_with("Dresden, Germany")
-
-    def test_get_weather_missing_location(self):
-        # Calling the endpoint without ?location=... should return 400 Bad Request
-        response = self.client.get(self.weatherURL)
-
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("error", response.data)
-
+        
     @patch("program.views.fetch_weather")
-    def test_get_weather_location_not_found(self, mock_fetch_weather):
-        # Simulate fetch_weather returning None for an invalid city
+    def test_get_program_weather_city_not_found(self, mock_fetch_weather):
         mock_fetch_weather.return_value = None
 
-        response = self.client.get(self.weatherURL, {"location": "FakeCityXYZ"})
+        response = self.client.get(self.weather_url)
 
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
         self.assertIn("error", response.data)
+
+    def test_get_program_weather_program_not_found(self):
+        missing_url = reverse("programWeather", kwargs={"pk": 99999})
+        response = self.client.get(missing_url)
+
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_get_program_weather_unauthenticated(self):
+        self.client.force_authenticate(user=None)
+        response = self.client.get(self.weather_url)
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)

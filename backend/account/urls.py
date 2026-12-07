@@ -5,6 +5,7 @@ from .views import (
     StudentProfileRetrieveUpdateView,
     UserRegisterView,
     WishlistItemView,
+    WishlistListView,
 )
 
 urlpatterns = [
@@ -17,4 +18,5 @@ urlpatterns = [
 
     ## Attach a wishlist item to a student profile
     path("profile/wishlist/<int:program_id>/", WishlistItemView.as_view(), name="wishlist-item"),
+    path("wishlist/", WishlistListView.as_view(), name="wishlist-list"),
 ]
