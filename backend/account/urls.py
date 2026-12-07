@@ -4,6 +4,7 @@ from .views import (
     StudentProfileCreateView,
     StudentProfileRetrieveUpdateView,
     UserRegisterView,
+    WishlistItemView,
 )
 
 urlpatterns = [
@@ -12,4 +13,5 @@ urlpatterns = [
     path("token/refresh/", TokenRefreshView.as_view(), name="refresh"),
     path("profile/", StudentProfileRetrieveUpdateView.as_view(), name="profile"),
     path("profile/create/", StudentProfileCreateView.as_view(), name="create_student_profile"),
+    path("profile/wishlist/<int:program_id>/", WishlistItemView.as_view(), name="wishlist-item"),
 ]

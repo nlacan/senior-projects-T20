@@ -49,12 +49,21 @@ class StudentProfile(models.Model):
         on_delete=models.CASCADE,
         related_name='student_profile',
     )
+
     major = models.CharField(max_length=100, blank=True)
-    selected_program = models.ForeignKey(
+
+    favorite_program = models.ForeignKey(
         'program.StudyAbroadProgram',
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name='enrolled_students',
+        related_name='favorite_program',
     )
+
+    wishlist_programs = models.ManyToManyField(
+        "program.StudyAbroadProgram",
+        blank=True,
+        related_name="wishlisted_by",
+    )
+
     preferences = models.JSONField(default=dict, blank=True)

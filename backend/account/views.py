@@ -1,18 +1,23 @@
 from django.http import Http404
 from django.contrib.auth import get_user_model
-from rest_framework import generics
+from rest_framework import generics, status
 from .serializers import UserSerializer, StudentProfileSerializer
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from .models import StudentProfile
 from rest_framework.exceptions import ValidationError
 from django.db import transaction, IntegrityError
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from django.shortcuts import get_object_or_404
+from program.models import StudyAbroadProgram
 
 User = get_user_model()
 
 class UserRegisterView(generics.CreateAPIView):
     serializer_class = UserSerializer
     permission_classes = [AllowAny]
-
+    authentication_classes = []
+    
 class UserDetailView(generics.RetrieveAPIView):
     serializer_class = UserSerializer
     permission_classes = [IsAuthenticated] 
@@ -42,4 +47,32 @@ class StudentProfileRetrieveUpdateView(generics.RetrieveUpdateAPIView):
             return StudentProfile.objects.select_related("user").get(user=self.request.user)
         except StudentProfile.DoesNotExist:
             raise Http404("Student profile not found.")
- 
+
+
+class WishlistItemView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def _get_profile(self, user):
+        return get_object_or_404(
+            StudentProfile.objects.select_related("user", "favorite_program").prefetch_related(
+                "favorite_program__scholarships",
+                "favorite_program__budget",
+                "wishlist_programs__scholarships",
+                "wishlist_programs__budget",
+            ),
+            user=user,
+        )
+
+    def post(self, request, program_id):
+        profile = self._get_profile(request.user)
+        program = get_object_or_404(StudyAbroadProgram, pk=program_id)
+        profile.wishlist_programs.add(program)
+        serializer = StudentProfileSerializer(profile)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def delete(self, request, program_id):
+        profile = self._get_profile(request.user)
+        program = get_object_or_404(StudyAbroadProgram, pk=program_id)
+        profile.wishlist_programs.remove(program)
+        serializer = StudentProfileSerializer(profile)
+        return Response(serializer.data, status=status.HTTP_200_OK)

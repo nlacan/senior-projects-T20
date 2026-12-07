@@ -2,6 +2,7 @@ from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from .models import StudentProfile
 from program.models import StudyAbroadProgram
+from program.serializers import ProgramSerializer
 
 # Serializer to covert JSON to Python, Python to JSON
 # Dynamically fetches  custom User model ('account.User')
@@ -27,11 +28,15 @@ class UserSerializer(serializers.ModelSerializer):
 class StudentProfileSerializer(serializers.ModelSerializer):
     first_name = serializers.CharField(max_length=150, required=False)
     last_name = serializers.CharField(max_length=150, required=False)
-    selected_program_id = serializers.PrimaryKeyRelatedField(
-        source="selected_program",
+    favorite_program = serializers.PrimaryKeyRelatedField(
+            queryset=StudyAbroadProgram.objects.all(),
+            required=False,
+            allow_null=True,
+        )
+    wishlist_programs = serializers.PrimaryKeyRelatedField(
         queryset=StudyAbroadProgram.objects.all(),
+        many=True,
         required=False,
-        allow_null=True,
     )
     preferences = serializers.JSONField(required=False, allow_null=True)
 
@@ -42,7 +47,8 @@ class StudentProfileSerializer(serializers.ModelSerializer):
             "first_name",
             "last_name",
             "major",
-            "selected_program_id",
+            "favorite_program",
+            "wishlist_programs",
             "preferences",
         ]
         read_only_fields = ["id"]
@@ -73,14 +79,21 @@ class StudentProfileSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         user = self._sync_user(validated_data)
-        if validated_data.get("preferences") is None:
-            validated_data.pop("preferences", None)
-        return StudentProfile.objects.create(**validated_data)
 
+        if "preferences" in validated_data and validated_data["preferences"] is None:
+            validated_data["preferences"] = {}
+            
+        wishlist = validated_data.pop("wishlist_programs", None)
+
+        profile = StudentProfile.objects.create(**validated_data)
+        if wishlist is not None:
+            profile.wishlist_programs.set(wishlist)
+        return profile
+    
     def update(self, instance, validated_data):
         self._sync_user(validated_data, instance=instance)
-        if validated_data.get("preferences") is None:
-            validated_data.pop("preferences", None)
+        if "preferences" in validated_data and validated_data["preferences"] is None:
+                validated_data["preferences"] = {}
         return super().update(instance, validated_data)
 
     ## Override to pick up user first and last name values
@@ -88,4 +101,12 @@ class StudentProfileSerializer(serializers.ModelSerializer):
         data = super().to_representation(instance)
         data["first_name"] = instance.user.first_name
         data["last_name"] = instance.user.last_name
+        data["favorite_program"] = (
+            ProgramSerializer(instance.favorite_program).data
+            if instance.favorite_program
+            else None
+        )
+        data["wishlist_programs"] = ProgramSerializer(
+            instance.wishlist_programs.all(), many=True
+        ).data
         return data
