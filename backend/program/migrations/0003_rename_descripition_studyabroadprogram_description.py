@@ -6,7 +6,7 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('program', '0002_seed_programs'),
+        ('program', '0002_studyabroadprogram_majors_and_more'),
     ]
 
     operations = [

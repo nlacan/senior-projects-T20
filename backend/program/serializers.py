@@ -13,7 +13,6 @@ class ProgramSerializer(serializers.ModelSerializer):
             "university_name",
             "term",
             "tuition_cost",
-            "application_deadline",
             "description",
         ]
 

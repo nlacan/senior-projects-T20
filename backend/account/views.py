@@ -76,3 +76,4 @@ class WishlistItemView(APIView):
         profile.wishlist_programs.remove(program)
         serializer = StudentProfileSerializer(profile)
         return Response(serializer.data, status=status.HTTP_200_OK)
+    permission_classes = [AllowAny]
