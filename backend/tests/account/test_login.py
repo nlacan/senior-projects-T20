@@ -12,7 +12,7 @@ class UserDetailViewTests(APITestCase):
     def setUp(self):
         
         # (e.g., path("account/profile", UserDetailView.as_view(), name = "UserData"))
-        self.profile_url = reverse('profile')
+        self.profile_url = reverse('user-details')
 
         """Generate User to test"""
         self.user = User.objects.create_user(
