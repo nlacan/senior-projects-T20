@@ -5,7 +5,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { updateProfile } from '../api'
+import { createProfile, updateProfile } from '../api'
 import './AuthForm.css'
 
 export default function CreateProfile() {
@@ -25,7 +25,7 @@ export default function CreateProfile() {
         setLoading(true)
 
         try {
-            await updateProfile({
+            const payload = {
                 first_name: firstName,
                 last_name: lastName,
                 major,
@@ -34,11 +34,17 @@ export default function CreateProfile() {
                     gpa: gpa ? Number(gpa) : null,
                     home_country: homeCountry,
                 },
-            })
+            }
+
+            try {
+                await createProfile(payload)
+            } catch {
+                await updateProfile(payload)
+            }
 
             navigate('/dashboard')
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Failed to create profile.')
+            setError(err instanceof Error ? err.message : 'Failed to save profile')
         } finally {
             setLoading(false)
         }
