@@ -19,16 +19,8 @@ class StudyAbroadProgram(models.Model):
         max_digits=10, decimal_places=2, null=True, blank=True
     )
 
-    #published program fee if available
-    program_fee = models.DecimalField(
-        max_digits=10, decimal_places=2, null=True, blank=True
-    )
-
-    #application deadline
-    application_deadline = models.DateField(null=True, blank=True)
-
-    #description and overview of the program
-    descripition = models.TextField()
+    #any extra information would be add here and be put here so descirption basically
+    description = models.TextField()
 
     #stores the majors associated with the program
     majors = models.JSONField(default=list, blank=True)

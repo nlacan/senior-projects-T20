@@ -1,9 +1,12 @@
 from django.urls import path
 from . import views
 
-app_name = 'program' 
 
 urlpatterns = [
-    path('', views.programCatalogView, name='programList'),         
+    ## Returns list of programs
+    path('get', views.programGetCatalogView.as_view(), name='programList'),
+
+    ## Get weather from city and country
+    path('<int:pk>/weather', views.ProgramWeatherView.as_view(), name='programWeather'),
 
 ]

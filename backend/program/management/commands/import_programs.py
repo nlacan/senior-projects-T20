@@ -27,8 +27,8 @@ class Command(BaseCommand):
                 defaults={
                     "host_city": data.get("city") or "",
                     "university_name": data.get("university") or "",
-                    "program_fee": data.get("cost"),
-                    "descripition": data.get("overview") or "",
+                    "tuition_cost": data.get("cost"),
+                    "description": data.get("overview") or "",
                     "majors": data.get("majors", []),
                     "source_url": data.get("url") or ""
                 }

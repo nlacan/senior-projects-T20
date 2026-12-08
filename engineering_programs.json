@@ -1,0 +1,212 @@
+[
+    {
+        "name": "Czech Republic — Plzen",
+        "overview": "An engineering exchange program in Plzen, Czech Republic for a semester or academic year.",
+        "country": "Czech Republic",
+        "city": "Plzen",
+        "majors": [
+            "Engineering"
+        ],
+        "term": "Semester or Academic Year",
+        "cost": null,
+        "scholarships": [],
+        "budget": [],
+        "url": "https://www.international.zcu.cz/en/Exchange_Student/"
+    },
+    {
+        "name": "Germany — Dresden",
+        "overview": "An engineering exchange program in Dresden, Germany for a semester or academic year.",
+        "country": "Germany",
+        "city": "Dresden",
+        "majors": [
+            "Engineering"
+        ],
+        "term": "Semester or Academic Year",
+        "cost": null,
+        "scholarships": [],
+        "budget": [],
+        "url": "https://tu-dresden.de/internationales"
+    },
+    {
+        "name": "Germany — Ingolstadt",
+        "overview": "An engineering exchange program in Ingolstadt, Germany for a semester or academic year.",
+        "country": "Germany",
+        "city": "Ingolstadt",
+        "majors": [
+            "Engineering"
+        ],
+        "term": "Semester or Academic Year",
+        "cost": null,
+        "scholarships": [],
+        "budget": [],
+        "url": "https://www.thi.de/en/studies/exchange-students/"
+    },
+    {
+        "name": "Italy — Rome",
+        "overview": "An engineering exchange program in Rome, Italy for a semester or academic year.",
+        "country": "Italy",
+        "city": "Rome",
+        "majors": [
+            "Engineering"
+        ],
+        "term": "Semester or Academic Year",
+        "cost": null,
+        "scholarships": [],
+        "budget": [],
+        "url": "https://engineering-sciences.uniroma2.it/subjects/"
+    },
+    {
+        "name": "Poland — Gdansk",
+        "overview": "An engineering exchange program in Gdansk, Poland for a semester or academic year.",
+        "country": "Poland",
+        "city": "Gdansk",
+        "majors": [
+            "Engineering"
+        ],
+        "term": "Semester or Academic Year",
+        "cost": null,
+        "scholarships": [],
+        "budget": [],
+        "url": "https://pg.edu.pl/en/students/international-mobility/erasmus-incoming-students"
+    },
+    {
+        "name": "South Korea — Jukjeon",
+        "overview": "An engineering exchange program in Jukjeon, South Korea for a semester or academic year.",
+        "country": "South Korea",
+        "city": "Jukjeon",
+        "majors": [
+            "Engineering"
+        ],
+        "term": "Semester or Academic Year",
+        "cost": null,
+        "scholarships": [],
+        "budget": [],
+        "url": "https://incoming.dankook.ac.kr/web/incoming"
+    },
+    {
+        "name": "South Korea — Seoul (EWHA)",
+        "overview": "An engineering exchange program in Seoul, South Korea for a semester or academic year.",
+        "country": "South Korea",
+        "city": "Seoul",
+        "majors": [
+            "Engineering"
+        ],
+        "term": "Semester or Academic Year",
+        "cost": null,
+        "scholarships": [],
+        "budget": [],
+        "url": "https://www.ewha.ac.kr/ewhaen/academics/eltec-engineering.do"
+    },
+    {
+        "name": "South Korea — (Kookmin)",
+        "overview": "An engineering exchange program in South Korea for a semester or academic year.",
+        "country": "South Korea",
+        "city": null,
+        "majors": [
+            "Engineering"
+        ],
+        "term": "Semester or Academic Year",
+        "cost": null,
+        "scholarships": [],
+        "budget": [],
+        "url": "https://english.kookmin.ac.kr/"
+    },
+    {
+        "name": "Spain — San Sebastian",
+        "overview": "An engineering exchange program in San Sebastian, Spain for a semester or academic year.",
+        "country": "Spain",
+        "city": "San Sebastian",
+        "majors": [
+            "Engineering"
+        ],
+        "term": "Semester or Academic Year",
+        "cost": null,
+        "scholarships": [],
+        "budget": [],
+        "url": "https://en.tecnun.unav.edu/internacionalizacion"
+    },
+    {
+        "name": "Summer in Germany — Dresden",
+        "overview": "A summer study or research opportunity for engineering students in Dresden, Germany.",
+        "country": "Germany",
+        "city": "Dresden",
+        "majors": [
+            "Engineering"
+        ],
+        "term": "Summer",
+        "cost": null,
+        "scholarships": [],
+        "budget": [],
+        "url": "https://tu-dresden.de/internationales/foerdermoeglichkeiten/mobilitaetsprogramme-und-foerderung-im-studium/copy_of_REP/bewerbungsablauf"
+    },
+    {
+        "name": "Summer in Germany — Ingolstadt",
+        "overview": "A summer study or research opportunity for engineering students in Ingolstadt, Germany.",
+        "country": "Germany",
+        "city": "Ingolstadt",
+        "majors": [
+            "Engineering"
+        ],
+        "term": "Summer",
+        "cost": null,
+        "scholarships": [],
+        "budget": [],
+        "url": "https://www.thi.de/studium/internationale-studierende/international-summer-school/"
+    },
+    {
+        "name": "Summer in Mexico — Ensenada",
+        "overview": "A summer study or research opportunity for engineering students in Ensenada, Mexico.",
+        "country": "Mexico",
+        "city": "Ensenada",
+        "majors": [
+            "Engineering"
+        ],
+        "term": "Summer",
+        "cost": null,
+        "scholarships": [],
+        "budget": [],
+        "url": "https://www.cetys.mx/campusinternacional/inicio-en/"
+    },
+    {
+        "name": "Summer in South Korea — Dankook",
+        "overview": "A summer study or research opportunity for engineering students in South Korea.",
+        "country": "South Korea",
+        "city": null,
+        "majors": [
+            "Engineering"
+        ],
+        "term": "Summer",
+        "cost": null,
+        "scholarships": [],
+        "budget": [],
+        "url": "https://summer.dankook.ac.kr/web/summer/overview1"
+    },
+    {
+        "name": "Summer in South Korea — Seoul",
+        "overview": "A summer study or research opportunity for engineering students in Seoul, South Korea.",
+        "country": "South Korea",
+        "city": "Seoul",
+        "majors": [
+            "Engineering"
+        ],
+        "term": "Summer",
+        "cost": null,
+        "scholarships": [],
+        "budget": [],
+        "url": "https://summer.ewha.ac.kr/summer/index.do"
+    },
+    {
+        "name": "Summer in Spain — San Sebastian",
+        "overview": "A summer study or research opportunity for engineering students in San Sebastian, Spain.",
+        "country": "Spain",
+        "city": "San Sebastian",
+        "majors": [
+            "Engineering"
+        ],
+        "term": "Summer",
+        "cost": null,
+        "scholarships": [],
+        "budget": [],
+        "url": "https://en.tecnun.unav.edu/internacionalizacion/tecnun-short-term-programs/summer-program"
+    }
+]

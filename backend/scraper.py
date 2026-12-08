@@ -24,7 +24,7 @@ soup = BeautifulSoup(response.content, "html.parser")
 with open("engineering_programs.html", "w", encoding="utf-8") as file:
     file.write(response.text)
 
-print("Tables", len(soup.find_all("table")))
+print("h2", len(soup.find_all("h2")))
 print("Links", len(soup.find_all("a")))
 
 #stores all the programs we collect

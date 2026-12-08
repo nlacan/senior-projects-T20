@@ -6,3 +6,15 @@ python -m venv env
 Download Libraries 
 
 pip install -r requirements.txt
+
+
+To query into DB with programs
+
+cd backend
+
+python manage.py import_programs
+
+
+Weather API call endpoint:
+
+program/weather?location=CITY,%20COUNTRY
