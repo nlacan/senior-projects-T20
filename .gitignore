@@ -14,4 +14,4 @@ dist/
 .env.local
 
 # general
-.DS_Store
+.DS_Store__pycache__/
