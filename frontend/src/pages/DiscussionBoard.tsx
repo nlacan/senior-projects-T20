@@ -5,8 +5,16 @@
  * name. Not persisted, resets on refresh, purely a demo of the interaction.
  */
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import {
+    getDiscussionPosts,
+    createDiscussionPost,
+    togglePostUpvote,
+    getPrograms,
+    type DiscussionPostResponse,
+    type BackendProgram,
+} from '../api'
 import './DiscussionBoard.css'
 
 interface Post {
@@ -31,15 +39,6 @@ function getTagColor(tag: string, index: number): string {
     return TAG_COLORS[tag] ?? FALLBACK_TAG_COLORS[index % FALLBACK_TAG_COLORS.length]
 }
 
-const initialPosts: Post[] = [
-    { id: 'p1', author: 'Hachiware', text: "does anyone know if the housing deposit is refundable if plans change?? trying to budget carefully lol", tags: ['Barcelona', 'Finances'] },
-    { id: 'p2', author: 'Usagi', text: "HELPPP i packed way too many snacks for my trip last year. bring an extra bag just in case!!", tags: ['Tokyo', 'Packing'] },
-    { id: 'p3', author: 'Chiikawa', text: "erai... i finally finished my visa paperwork. it took so long but i did it", tags: ['Barcelona', 'Visa'] },
-    { id: 'p4', author: 'Usagi', text: "does the scholarship money come before or after tuition is due?? someone pls explain", tags: ['Tokyo', 'Finances'] },
-    { id: 'p5', author: 'Hachiware', text: "pro tip: screenshot every confirmation email. the portal glitched on me twice", tags: ['Barcelona', 'Tips'] },
-    { id: 'p6', author: 'Chiikawa', text: "so nervous but also excited... is it normal to feel both at once", tags: ['Tokyo', 'General'] },
-]
-
 function getFirstName(): string {
     const saved = localStorage.getItem('profile')
     if (!saved) return 'You'
@@ -52,60 +51,142 @@ function getFirstName(): string {
 }
 
 export default function DiscussionBoard() {
-    const [posts, setPosts] = useState<Post[]>(initialPosts)
+    const [posts, setPosts] = useState<DiscussionPostResponse[]>([])
+    const [programs, setPrograms] = useState<BackendProgram[]>([])
+    const [selectedProgramId, setSelectedProgramId] = useState<string>('')
+    const [title, setTitle] = useState<string>('')
     const [draft, setDraft] = useState<string>('')
+    const [loading, setLoading] = useState<boolean>(true)
+    const [error, setError] = useState<string>('')
 
-    function handlePost() {
-        if (!draft.trim()) return
-        const newPost: Post = {
-            id: `p${Date.now()}`,
-            author: getFirstName(),
-            text: draft.trim(),
-            tags: ['General'],
+    useEffect(() => {
+        async function loadBoardData() {
+            try {
+                const [postsData, programsData] = await Promise.all([
+                    getDiscussionPosts(),
+                    getPrograms(),
+                ])
+                setPosts(postsData)
+                setPrograms(programsData)
+                if (programsData.length > 0) {
+                    setSelectedProgramId(String(programsData[0].id))
+                }
+            } catch (err) {
+                setError(err instanceof Error ? err.message : 'Failed to load discussion board.')
+            } finally {
+                setLoading(false)
+            }
         }
-        setPosts([newPost, ...posts])
-        setDraft('')
+        loadBoardData()
+    }, [])
+
+    async function handlePost() {
+        if (!title.trim() || !draft.trim() || !selectedProgramId) return
+        setError('')
+
+        try {
+            const created = await createDiscussionPost({
+                program: Number(selectedProgramId),
+                title: title.trim(),
+                body: draft.trim(),
+            })
+            setPosts([created, ...posts])
+            setTitle('')
+            setDraft('')
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Failed to create post.')
+        }
+    }
+
+    async function handleUpvote(postId: number) {
+        try {
+            const res = await togglePostUpvote(postId)
+            setPosts(posts.map((p) =>
+                p.id === postId
+                    ? { ...p, has_upvoted: res.upvoted, upvote_count: res.upvote_count }
+                    : p
+            ))
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Failed to toggle upvote.')
+        }
+    }
+
+    function getProgramLabel(programId: number | null): string {
+        if (!programId) return 'General'
+        const match = programs.find((p) => p.id === programId)
+        return match ? match.title : `Program #${programId}`
     }
 
     return (
         <div className="discussion-page">
             <h2 className="page-title">Discussion Board</h2>
+            {error && <p className="auth-error">{error}</p>}
 
             <div className="section-box compose-box">
                 <div className="section-header-bar">+ Post</div>
-                <div className="compose-row">
+                <div className="compose-row" style={{ flexDirection: 'column' }}>
+                    <select
+                        value={selectedProgramId}
+                        onChange={(e) => setSelectedProgramId(e.target.value)}
+                    >
+                        {programs.map((prog) => (
+                            <option key={prog.id} value={prog.id}>
+                                {prog.title}
+                            </option>
+                        ))}
+                    </select>
                     <input
                         type="text"
-                        placeholder="Share something with other students..."
-                        value={draft}
-                        onChange={(e) => setDraft(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && handlePost()}
+                        placeholder="Post title..."
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
                     />
-                    <button className="post-button" onClick={handlePost}>Post</button>
+                    <div className="compose-row">
+                        <input
+                            type="text"
+                            placeholder="Share something with other students..."
+                            value={draft}
+                            onChange={(e) => setDraft(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && handlePost()}
+                        />
+                        <button className="post-button" onClick={handlePost}>Post</button>
+                    </div>
                 </div>
             </div>
 
             <div className="section-box posts-box">
                 <div className="section-header-bar">Recent Posts</div>
-                <div className="posts-list">
-                    {posts.map((post) => (
-                        <div className="post-card" key={post.id}>
-                            <div className="post-author">{post.author}</div>
-                            <div className="post-tags">
-                                {post.tags.map((tag, index) => (
+                {loading ? (
+                    <p>Loading posts...</p>
+                ) : posts.length === 0 ? (
+                    <p>No posts yet. Start the conversation!</p>
+                ) : (
+                    <div className="posts-list">
+                        {posts.map((post) => (
+                            <div className="post-card" key={post.id}>
+                                <div className="post-author">{post.author_email}</div>
+                                <div className="post-tags">
                                     <span
-                                        key={tag}
                                         className="post-tag"
-                                        style={{ backgroundColor: getTagColor(tag, index) }}
+                                        style={{ backgroundColor: '#3d6d87' }}
                                     >
-                                        #{tag}
+                                        #{getProgramLabel(post.program)}
                                     </span>
-                                ))}
+                                </div>
+                                <strong>{post.title}</strong>
+                                <p className="post-text">{post.body}</p>
+                                <button
+                                    type="button"
+                                    className="post-button"
+                                    style={{ marginTop: '0.5rem', padding: '0.3rem 0.8rem', fontSize: '0.8rem' }}
+                                    onClick={() => handleUpvote(post.id)}
+                                >
+                                    {post.has_upvoted ? '▲ Upvoted' : '△ Upvote'} ({post.upvote_count})
+                                </button>
                             </div>
-                            <p className="post-text">{post.text}</p>
-                        </div>
-                    ))}
-                </div>
+                        ))}
+                    </div>
+                )}
             </div>
 
             <Link to="/dashboard" className="back-button">← Dashboard</Link>

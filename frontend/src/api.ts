@@ -138,3 +138,135 @@ export const register = (email: string, password: string): Promise<void> =>
 // login
 export const login = (email: string, password: string): Promise<AuthTokens> =>
     request<AuthTokens>(LOGIN_PATH, { method: 'POST', body: JSON.stringify({ email, password }) })
+
+
+export interface BackendProgram {
+    id: number
+    title: string
+    host_country: string
+    host_city: string
+    university_name: string
+    term: string
+    tuition_cost: string | null
+    description: string
+    majors: string[]
+    source_url: string
+}
+
+export interface StudentProfilePayload {
+    first_name?: string
+    last_name?: string
+    major: string
+    favorite_program?: number | null
+    wishlist_programs?: number[]
+    preferences?: Record<string, unknown> | null
+}
+
+// StudentProfileSerializer.to_representation() returns nested BackendProgram objects
+export interface StudentProfileResponse {
+    id: number
+    first_name: string
+    last_name: string
+    major: string
+    favorite_program: BackendProgram | null
+    wishlist_programs: BackendProgram[]
+    preferences: Record<string, unknown> | null
+}
+
+// Profile endpoints (from account/urls.py)
+export const createProfile = (data: StudentProfilePayload): Promise<StudentProfileResponse> =>
+    request<StudentProfileResponse>('/account/profile/create/', {
+        method: 'POST',
+        body: JSON.stringify(data),
+    })
+
+export const getProfile = (): Promise<StudentProfileResponse> =>
+    request<StudentProfileResponse>('/account/profile/')
+
+export const updateProfile = (data: Partial<StudentProfilePayload>): Promise<StudentProfileResponse> =>
+    request<StudentProfileResponse>('/account/profile/', {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+    })
+
+// Wishlist endpoints (from account/urls.py)
+export const addWishlistProgram = (programId: number): Promise<StudentProfileResponse> =>
+    request<StudentProfileResponse>(`/account/profile/wishlist/${programId}/`, {
+        method: 'POST',
+    })
+
+export const removeWishlistProgram = (programId: number): Promise<StudentProfileResponse> =>
+    request<StudentProfileResponse>(`/account/profile/wishlist/${programId}/`, {
+        method: 'DELETE',
+    })
+
+// Program catalog endpoint (confirm '/program/get' vs '/programs/get' in backend/backend/urls.py)
+export const getPrograms = (): Promise<BackendProgram[]> =>
+    request<BackendProgram[]>('/programs/get')
+
+export interface DiscussionCommentResponse {
+    id: number
+    post: number
+    author: number
+    author_email: string
+    parent: number | null
+    body: string
+    replies: DiscussionCommentResponse[]
+    created_at: string
+    updated_at: string
+}
+
+// Define discussion post component
+export interface DiscussionPostResponse {
+    id: number
+    program: number | null
+    author: number
+    author_email: string
+    title: string
+    body: string
+    upvote_count: number
+    has_upvoted: boolean
+    comments: DiscussionCommentResponse[]
+    created_at: string
+    updated_at: string
+}
+
+// Define the API call
+export interface CreateDiscussionPostPayload {
+    program: number
+    title: string
+    body: string
+}
+
+// Fetch all discussion posts
+export const getDiscussionPosts = (): Promise<DiscussionPostResponse[]> =>
+    request<DiscussionPostResponse[]>('/discussion/posts')
+
+// Create a new discussion post
+export const createDiscussionPost = (
+    data: CreateDiscussionPostPayload
+): Promise<DiscussionPostResponse> =>
+    request<DiscussionPostResponse>('/discussion/posts', {
+        method: 'POST',
+        body: JSON.stringify(data),
+    })
+
+// Toggle upvote on a post
+export const togglePostUpvote = (
+    postId: number
+): Promise<{ upvoted: boolean; upvote_count: number }> =>
+    request<{ upvoted: boolean; upvote_count: number }>(
+        `/discussion/posts/${postId}/upvote`,
+        { method: 'POST' }
+    )
+
+    // Add a comment to a post
+export const createDiscussionComment = (
+    postId: number,
+    body: string,
+    parent: number | null = null
+): Promise<DiscussionCommentResponse> =>
+    request<DiscussionCommentResponse>(`/discussion/posts/${postId}/comments`, {
+        method: 'POST',
+        body: JSON.stringify({ body, parent }),
+    })
