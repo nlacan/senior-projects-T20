@@ -1,33 +1,32 @@
-/**
- * ProgramsList.tsx shows all mock study abroad programs, split into three
- * boxed sections: the user's one selected ("planned") program, their
- * wishlisted programs, and everything else. Hearting moves a program into
- * the wishlist; selecting moves it into the planned slot. A program only
- * ever lives in one section at a time.
- */
-
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { mockPrograms, type Program } from '../mockData'
+import {
+    getPrograms,
+    getProfile,
+    updateProfile,
+    addWishlistProgram,
+    removeWishlistProgram,
+    type BackendProgram,
+} from '../api'
 import './ProgramsList.css'
 
 interface ProgramCardProps {
-    program: Program
+    program: BackendProgram
     isWishlisted: boolean
     showSelectButton: boolean
     onToggleWishlist: () => void
     onSelect: () => void
 }
 
-// one reusable card, shared by the wishlist and all-programs sections
 function ProgramCard({ program, isWishlisted, showSelectButton, onToggleWishlist, onSelect }: ProgramCardProps) {
+    const cost = program.tuition_cost ? Number(program.tuition_cost) : 0
     return (
         <div className="program-card">
             <div className="program-card-header">
                 <div>
-                    <h3>{program.name}</h3>
-                    <p>{program.country} — {program.term}</p>
-                    <p>Estimated cost: ${program.cost.toLocaleString()}</p>
+                    <h3>{program.title}</h3>
+                    <p>{program.host_country} — {program.term}</p>
+                    <p>Estimated cost: ${cost.toLocaleString()}</p>
                 </div>
                 <button className="wishlist-heart" onClick={onToggleWishlist}>
                     {isWishlisted ? '♥' : '♡'}
@@ -41,82 +40,87 @@ function ProgramCard({ program, isWishlisted, showSelectButton, onToggleWishlist
 }
 
 export default function ProgramsList() {
+    const [programs, setPrograms] = useState<BackendProgram[]>([])
+    const [wishlistIds, setWishlistIds] = useState<number[]>([])
+    const [selectedId, setSelectedId] = useState<number | null>(null)
+    const [loading, setLoading] = useState<boolean>(true)
+    const [error, setError] = useState<string>('')
+
     const [showFilters, setShowFilters] = useState<boolean>(false)
     const [countryInput, setCountryInput] = useState<string>('')
     const [maxCostInput, setMaxCostInput] = useState<string>('')
     const [appliedCountry, setAppliedCountry] = useState<string>('')
     const [appliedMaxCost, setAppliedMaxCost] = useState<string>('')
-
-    const [wishlistIds, setWishlistIds] = useState<string[]>(() => {
-        const saved = localStorage.getItem('wishlist_programs')
-        return saved ? JSON.parse(saved) : []
-    })
-    const [selectedId, setSelectedId] = useState<string | null>(() =>
-        localStorage.getItem('selected_program')
-    )
-
-    // true while the "pick a program" ui is active, covers both the empty
-    // state (Select a Program) and the change state (Change Program)
     const [isSelecting, setIsSelecting] = useState<boolean>(false)
 
-    function toggleWishlist(id: string) {
-        const updated = wishlistIds.includes(id)
-            ? wishlistIds.filter((w) => w !== id)
-            : [...wishlistIds, id]
-        setWishlistIds(updated)
-        localStorage.setItem('wishlist_programs', JSON.stringify(updated))
+    useEffect(() => {
+        async function loadData() {
+            try {
+                const [programsData, profileData] = await Promise.all([
+                    getPrograms(),
+                    getProfile().catch(() => null),
+                ])
+                setPrograms(programsData)
+                if (profileData) {
+                    setWishlistIds(profileData.wishlist_programs.map((p) => p.id))
+                    setSelectedId(profileData.favorite_program ? profileData.favorite_program.id : null)
+                }
+            } catch (err) {
+                setError(err instanceof Error ? err.message : 'Failed to load programs.')
+            } finally {
+                setLoading(false)
+            }
+        }
+        loadData()
+    }, [])
+
+    async function toggleWishlist(id: number) {
+        const isAlreadyWishlisted = wishlistIds.includes(id)
+        try {
+            const updatedProfile = isAlreadyWishlisted
+                ? await removeWishlistProgram(id)
+                : await addWishlistProgram(id)
+            setWishlistIds(updatedProfile.wishlist_programs.map((p) => p.id))
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Could not update wishlist.')
+        }
     }
 
-    function handleSelect(id: string) {
-        setSelectedId(id)
-        localStorage.setItem('selected_program', id)
-        setIsSelecting(false)
+    async function handleSelect(id: number) {
+        try {
+            const updatedProfile = await updateProfile({ favorite_program: id })
+            setSelectedId(updatedProfile.favorite_program ? updatedProfile.favorite_program.id : id)
+            setIsSelecting(false)
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Could not select program.')
+        }
     }
 
-    function cancelSelecting() {
-        setIsSelecting(false)
-    }
-
-    function handleApplyFilters() {
-        setAppliedCountry(countryInput)
-        setAppliedMaxCost(maxCostInput)
-    }
-
-    function handleClearFilters() {
-        setCountryInput('')
-        setMaxCostInput('')
-        setAppliedCountry('')
-        setAppliedMaxCost('')
-    }
-
-    const selectedProgram = mockPrograms.find((p) => p.id === selectedId)
-
-    const wishlistPrograms = mockPrograms.filter(
-        (p) => wishlistIds.includes(p.id) && p.id !== selectedId
-    )
-
-    // everything left over after wishlist/selected are removed, before filters apply
-    const remainingPrograms = mockPrograms.filter(
-        (p) => !wishlistIds.includes(p.id) && p.id !== selectedId
-    )
+    const selectedProgram = programs.find((p) => p.id === selectedId)
+    const wishlistPrograms = programs.filter((p) => wishlistIds.includes(p.id) && p.id !== selectedId)
+    const remainingPrograms = programs.filter((p) => !wishlistIds.includes(p.id) && p.id !== selectedId)
 
     const filteredPrograms = remainingPrograms.filter((program) => {
-        const countryMatch = !appliedCountry || program.country.toLowerCase().includes(appliedCountry.toLowerCase())
-        const costMatch = !appliedMaxCost || program.cost <= Number(appliedMaxCost)
+        const countryMatch = !appliedCountry || program.host_country.toLowerCase().includes(appliedCountry.toLowerCase())
+        const cost = program.tuition_cost ? Number(program.tuition_cost) : 0
+        const costMatch = !appliedMaxCost || cost <= Number(appliedMaxCost)
         return countryMatch && costMatch
     })
+
+    if (loading) return <div className="programs-page"><p>Loading programs...</p></div>
 
     return (
         <div className="programs-page">
             <h2 className="page-title">Study Abroad Programs</h2>
+            {error && <p className="auth-error">{error}</p>}
 
             <div className={`section-box planned-section ${isSelecting ? 'is-selecting' : ''}`}>
                 <div className="section-header-bar">Selected Program</div>
                 {selectedProgram && (
                     <div className="program-card">
-                        <h3>{selectedProgram.name}</h3>
-                        <p>{selectedProgram.country} — {selectedProgram.term}</p>
-                        <p>Estimated cost: ${selectedProgram.cost.toLocaleString()}</p>
+                        <h3>{selectedProgram.title}</h3>
+                        <p>{selectedProgram.host_country} — {selectedProgram.term}</p>
+                        <p>Estimated cost: ${Number(selectedProgram.tuition_cost ?? 0).toLocaleString()}</p>
                     </div>
                 )}
                 {!isSelecting && (
@@ -165,8 +169,8 @@ export default function ProgramsList() {
                             <input type="number" placeholder="e.g. 12000" value={maxCostInput} onChange={(e) => setMaxCostInput(e.target.value)} />
                         </div>
                         <div className="filter-actions">
-                            <button onClick={handleApplyFilters}>Apply Filters</button>
-                            <button onClick={handleClearFilters} className="filter-clear">Clear</button>
+                            <button onClick={() => { setAppliedCountry(countryInput); setAppliedMaxCost(maxCostInput) }}>Apply Filters</button>
+                            <button onClick={() => { setCountryInput(''); setMaxCostInput(''); setAppliedCountry(''); setAppliedMaxCost('') }} className="filter-clear">Clear</button>
                         </div>
                     </div>
                 )}
@@ -195,7 +199,7 @@ export default function ProgramsList() {
 
             {isSelecting && (
                 <div className="cancel-bar">
-                    <button onClick={cancelSelecting}>Cancel</button>
+                    <button onClick={() => setIsSelecting(false)}>Cancel</button>
                 </div>
             )}
         </div>

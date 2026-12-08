@@ -1,11 +1,11 @@
 /**
  * CreateProfile.tsx collects basic profile info after registration. On
- * submit, saves it to localStorage (mocked) and
- * redirects to /dashboard.
+ * submit, saves it via the API and redirects to /dashboard.
  */
 
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { updateProfile } from '../api'
 import './AuthForm.css'
 
 export default function CreateProfile() {
@@ -16,22 +16,39 @@ export default function CreateProfile() {
     const [major, setMajor] = useState<string>('')
     const [gpa, setGpa] = useState<string>('')
     const [homeCountry, setHomeCountry] = useState<string>('')
+    const [error, setError] = useState<string>('')
+    const [loading, setLoading] = useState<boolean>(false)
 
-    function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    async function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault()
+        setError('')
+        setLoading(true)
 
-        // mocked — just stash it locally for now, no real backend call yet
-        localStorage.setItem('profile', JSON.stringify({
-            firstName, lastName, dob, major, gpa, homeCountry,
-        }))
+        try {
+            await updateProfile({
+                first_name: firstName,
+                last_name: lastName,
+                major,
+                preferences: {
+                    dob,
+                    gpa: gpa ? Number(gpa) : null,
+                    home_country: homeCountry,
+                },
+            })
 
-        navigate('/dashboard')
+            navigate('/dashboard')
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Failed to create profile.')
+        } finally {
+            setLoading(false)
+        }
     }
 
     return (
         <div className="auth-page">
             <div className="auth-card">
                 <h2>Create Your Profile</h2>
+                {error && <p className="auth-error">{error}</p>}
                 <form onSubmit={handleSubmit}>
                     <div className="auth-field">
                         <input
@@ -85,7 +102,9 @@ export default function CreateProfile() {
                             onChange={(e) => setHomeCountry(e.target.value)}
                         />
                     </div>
-                    <button type="submit" className="auth-button">Continue to Dashboard</button>
+                    <button type="submit" className="auth-button" disabled={loading}>
+                        {loading ? 'Saving...' : 'Continue to Dashboard'}
+                    </button>
                 </form>
             </div>
         </div>

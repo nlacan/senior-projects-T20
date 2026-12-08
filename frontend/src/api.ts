@@ -138,3 +138,68 @@ export const register = (email: string, password: string): Promise<void> =>
 // login
 export const login = (email: string, password: string): Promise<AuthTokens> =>
     request<AuthTokens>(LOGIN_PATH, { method: 'POST', body: JSON.stringify({ email, password }) })
+
+
+export interface BackendProgram {
+    id: number
+    title: string
+    host_country: string
+    host_city: string
+    university_name: string
+    term: string
+    tuition_cost: string | null
+    description: string
+    majors: string[]
+    source_url: string
+}
+
+export interface StudentProfilePayload {
+    first_name?: string
+    last_name?: string
+    major: string
+    favorite_program?: number | null
+    wishlist_programs?: number[]
+    preferences?: Record<string, unknown> | null
+}
+
+// StudentProfileSerializer.to_representation() returns nested BackendProgram objects
+export interface StudentProfileResponse {
+    id: number
+    first_name: string
+    last_name: string
+    major: string
+    favorite_program: BackendProgram | null
+    wishlist_programs: BackendProgram[]
+    preferences: Record<string, unknown> | null
+}
+
+// Profile endpoints (from account/urls.py)
+export const createProfile = (data: StudentProfilePayload): Promise<StudentProfileResponse> =>
+    request<StudentProfileResponse>('/account/profile/create/', {
+        method: 'POST',
+        body: JSON.stringify(data),
+    })
+
+export const getProfile = (): Promise<StudentProfileResponse> =>
+    request<StudentProfileResponse>('/account/profile/')
+
+export const updateProfile = (data: Partial<StudentProfilePayload>): Promise<StudentProfileResponse> =>
+    request<StudentProfileResponse>('/account/profile/', {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+    })
+
+// Wishlist endpoints (from account/urls.py)
+export const addWishlistProgram = (programId: number): Promise<StudentProfileResponse> =>
+    request<StudentProfileResponse>(`/account/profile/wishlist/${programId}/`, {
+        method: 'POST',
+    })
+
+export const removeWishlistProgram = (programId: number): Promise<StudentProfileResponse> =>
+    request<StudentProfileResponse>(`/account/profile/wishlist/${programId}/`, {
+        method: 'DELETE',
+    })
+
+// Program catalog endpoint (confirm '/program/get' vs '/programs/get' in backend/backend/urls.py)
+export const getPrograms = (): Promise<BackendProgram[]> =>
+    request<BackendProgram[]>('/programs/get')
