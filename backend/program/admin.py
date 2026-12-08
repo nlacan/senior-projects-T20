@@ -4,4 +4,7 @@ from .models import StudyAbroadProgram
 
 @admin.register(StudyAbroadProgram)
 class StudyAbroadProgramAdmin(admin.ModelAdmin):
-  search_fields = ('name',)  # Change 'name' to whatever field holds the title
+    list_display = ('title', 'host_country', 'host_city', 'university_name', 'term', 'tuition_cost')
+    search_fields = ('title', 'host_country', 'host_city', 'university_name')
+    list_filter = ('host_country', 'term')
+    ordering = ('title',)
