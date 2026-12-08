@@ -4,12 +4,11 @@
  * reflects whatever program the user has actually selected.
  */
 
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { mockPrograms } from '../mockData'
+import { clearTokens, getProfile, type StudentProfileResponse } from '../api'
 import './Dashboard.css'
 
-// placeholder data standing in for what the backend will eventually provide
-// (to-do list padded out with extra items so you can actually see the right column scroll)
 const mockProfile = {
     upcomingMeetings: 'None scheduled',
     incompleteSections: [
@@ -28,43 +27,23 @@ const mockProfile = {
 
 const daysUntilStudyAbroad = 0
 
-// pulls the first name out of whatever CreateProfile saved, falls back if nothing's there yet
-function getFirstName(): string {
-    const saved = localStorage.getItem('profile')
-    if (!saved) return 'User'
-
-    try {
-        const profile = JSON.parse(saved)
-        return profile.firstName || 'User'
-    } catch {
-        return 'User'
-    }
-}
-
-// looks up the real selected program (set in ProgramsList), or null if nothing's picked yet
-function getSelectedProgramInfo(): { name: string; term: string } | null {
-    const selectedId = localStorage.getItem('selected_program')
-    const program = mockPrograms.find((p) => p.id === selectedId)
-    return program ? { name: program.name, term: program.term } : null
-}
-
 export default function Dashboard() {
     const navigate = useNavigate()
-    const firstName = getFirstName()
-    const selectedProgramInfo = getSelectedProgramInfo()
+    const [profile, setProfile] = useState<StudentProfileResponse | null>(null)
 
-    function goToFeature(path: string) {
-        const selectedId = localStorage.getItem('selected_program')
-        if (!selectedId) {
-            alert('Select a program to view this.')
-            return
-        }
-        navigate(path)
-    }
+    useEffect(() => {
+        getProfile()
+            .then((data) => setProfile(data))
+            .catch(() => {
+                // If user hasn't created a profile yet, leave profile as null
+            })
+    }, [])
+
+    const firstName = profile?.first_name || 'User'
+    const selectedProgram = profile?.favorite_program ?? null
 
     function handleLogout() {
-        localStorage.removeItem('token')
-        localStorage.removeItem('refresh')
+        clearTokens()
         navigate('/')
     }
 
@@ -104,10 +83,10 @@ export default function Dashboard() {
 
                         <div className="dashboard-box">
                             <div className="box-header-bar">Program and Term</div>
-                            {selectedProgramInfo ? (
+                            {selectedProgram ? (
                                 <>
-                                    <p>{selectedProgramInfo.name}</p>
-                                    <p>{selectedProgramInfo.term}</p>
+                                    <p>{selectedProgram.title}</p>
+                                    <p>{selectedProgram.term}</p>
                                 </>
                             ) : (
                                 <p>Not selected yet</p>

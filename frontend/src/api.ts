@@ -203,3 +203,70 @@ export const removeWishlistProgram = (programId: number): Promise<StudentProfile
 // Program catalog endpoint (confirm '/program/get' vs '/programs/get' in backend/backend/urls.py)
 export const getPrograms = (): Promise<BackendProgram[]> =>
     request<BackendProgram[]>('/programs/get')
+
+export interface DiscussionCommentResponse {
+    id: number
+    post: number
+    author: number
+    author_email: string
+    parent: number | null
+    body: string
+    replies: DiscussionCommentResponse[]
+    created_at: string
+    updated_at: string
+}
+
+// Define discussion post component
+export interface DiscussionPostResponse {
+    id: number
+    program: number | null
+    author: number
+    author_email: string
+    title: string
+    body: string
+    upvote_count: number
+    has_upvoted: boolean
+    comments: DiscussionCommentResponse[]
+    created_at: string
+    updated_at: string
+}
+
+// Define the API call
+export interface CreateDiscussionPostPayload {
+    program: number
+    title: string
+    body: string
+}
+
+// Fetch all discussion posts
+export const getDiscussionPosts = (): Promise<DiscussionPostResponse[]> =>
+    request<DiscussionPostResponse[]>('/discussion/posts')
+
+// Create a new discussion post
+export const createDiscussionPost = (
+    data: CreateDiscussionPostPayload
+): Promise<DiscussionPostResponse> =>
+    request<DiscussionPostResponse>('/discussion/posts', {
+        method: 'POST',
+        body: JSON.stringify(data),
+    })
+
+// Toggle upvote on a post
+export const togglePostUpvote = (
+    postId: number
+): Promise<{ upvoted: boolean; upvote_count: number }> =>
+    request<{ upvoted: boolean; upvote_count: number }>(
+        `/discussion/posts/${postId}/upvote`,
+        { method: 'POST' }
+    )
+
+    // Add a comment to a post
+export const createDiscussionComment = (
+    postId: number,
+    body: string,
+    parent: number | null = null
+): Promise<DiscussionCommentResponse> =>
+    request<DiscussionCommentResponse>(`/discussion/posts/${postId}/comments`, {
+        method: 'POST',
+        body: JSON.stringify({ body, parent }),
+    })
