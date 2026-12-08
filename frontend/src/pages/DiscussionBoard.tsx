@@ -11,44 +11,13 @@ import {
     getDiscussionPosts,
     createDiscussionPost,
     togglePostUpvote,
+    createDiscussionComment,
     getPrograms,
     type DiscussionPostResponse,
+    type DiscussionCommentResponse,
     type BackendProgram,
 } from '../api'
 import './DiscussionBoard.css'
-
-interface Post {
-    id: string
-    author: string
-    text: string
-    tags: string[]
-}
-
-const TAG_COLORS: Record<string, string> = {
-    Barcelona: '#e07a9e',
-    Tokyo: '#5cb8d1',
-    Finances: '#f5a623',
-    Visa: '#9b7fd4',
-    Packing: '#6fbf73',
-    Tips: '#4a90d9',
-    General: '#9aa5ad',
-}
-const FALLBACK_TAG_COLORS = ['#3d6d87', '#f5d976', '#7fb8d9', '#c3799c', '#6fbf73']
-
-function getTagColor(tag: string, index: number): string {
-    return TAG_COLORS[tag] ?? FALLBACK_TAG_COLORS[index % FALLBACK_TAG_COLORS.length]
-}
-
-function getFirstName(): string {
-    const saved = localStorage.getItem('profile')
-    if (!saved) return 'You'
-    try {
-        const profile = JSON.parse(saved)
-        return profile.firstName || 'You'
-    } catch {
-        return 'You'
-    }
-}
 
 export default function DiscussionBoard() {
     const [posts, setPosts] = useState<DiscussionPostResponse[]>([])
@@ -56,6 +25,9 @@ export default function DiscussionBoard() {
     const [selectedProgramId, setSelectedProgramId] = useState<string>('')
     const [title, setTitle] = useState<string>('')
     const [draft, setDraft] = useState<string>('')
+    const [commentDrafts, setCommentDrafts] = useState<Record<number, string>>({})
+    const [replyingTo, setReplyingTo] = useState<{ postId: number; commentId: number; authorEmail: string } | null>(null)
+    const [replyDraft, setReplyDraft] = useState<string>('')
     const [loading, setLoading] = useState<boolean>(true)
     const [error, setError] = useState<string>('')
 
@@ -111,12 +83,120 @@ export default function DiscussionBoard() {
         }
     }
 
+    async function handleAddComment(postId: number) {
+        const text = (commentDrafts[postId] || '').trim()
+        if (!text) return
+        setError('')
+
+        try {
+            const newComment = await createDiscussionComment(postId, text, null)
+            setPosts(posts.map((p) =>
+                p.id === postId
+                    ? { ...p, comments: [...p.comments, newComment] }
+                    : p
+            ))
+            setCommentDrafts({ ...commentDrafts, [postId]: '' })
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Failed to post comment.')
+        }
+    }
+
+    async function handleAddReply(postId: number, parentCommentId: number) {
+        const text = replyDraft.trim()
+        if (!text) return
+        setError('')
+
+        try {
+            const newReply = await createDiscussionComment(postId, text, parentCommentId)
+            setPosts(posts.map((p) => {
+                if (p.id !== postId) return p
+                return {
+                    ...p,
+                    comments: addReplyToTree(p.comments, parentCommentId, newReply),
+                }
+            }))
+            setReplyDraft('')
+            setReplyingTo(null)
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Failed to post reply.')
+        }
+    }
+
+    function addReplyToTree(
+        comments: DiscussionCommentResponse[],
+        parentId: number,
+        reply: DiscussionCommentResponse
+        ): DiscussionCommentResponse[] {
+            return comments.map((c) => {
+                if (c.id === parentId) {
+                    return { ...c, replies: [...(c.replies || []), reply] }
+                }
+                if (c.replies && c.replies.length > 0) {
+                    return { ...c, replies: addReplyToTree(c.replies, parentId, reply) }
+                }
+                return c
+            })
+    }
+
     function getProgramLabel(programId: number | null): string {
         if (!programId) return 'General'
         const match = programs.find((p) => p.id === programId)
         return match ? match.title : `Program #${programId}`
     }
 
+    function renderComment(postId: number, comment: DiscussionCommentResponse, depth = 0) {
+        return (
+            <div
+                key={comment.id}
+                className="comment-item"
+                style={{ marginLeft: depth > 0 ? '1.25rem' : '0' }}
+            >
+                <div className="comment-header">
+                    <span className="comment-author">{comment.author_email}</span>
+                    <button
+                        type="button"
+                        className="reply-link"
+                        onClick={() => {
+                            setReplyingTo({ postId, commentId: comment.id, authorEmail: comment.author_email })
+                            setReplyDraft('')
+                        }}
+                    >
+                        Reply
+                    </button>
+                </div>
+                <p className="comment-body">{comment.body}</p>
+
+                {replyingTo?.postId === postId && replyingTo?.commentId === comment.id && (
+                    <div className="compose-row reply-row">
+                        <input
+                            type="text"
+                            placeholder={`Reply to ${comment.author_email}...`}
+                            value={replyDraft}
+                            onChange={(e) => setReplyDraft(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && handleAddReply(postId, comment.id)}
+                        />
+                        <button
+                            type="button"
+                            className="post-button"
+                            onClick={() => handleAddReply(postId, comment.id)}
+                        >
+                            Reply
+                        </button>
+                        <button
+                            type="button"
+                            className="cancel-reply-button"
+                            onClick={() => setReplyingTo(null)}
+                        >
+                            Cancel
+                        </button>
+                    </div>
+                )}
+
+                {comment.replies && comment.replies.map((reply) => renderComment(postId, reply, depth + 1))}
+            </div>
+        )
+    }
+    
     return (
         <div className="discussion-page">
             <h2 className="page-title">Discussion Board</h2>
@@ -175,7 +255,7 @@ export default function DiscussionBoard() {
                                 </div>
                                 <strong>{post.title}</strong>
                                 <p className="post-text">{post.body}</p>
-                                <button
+                                                                <button
                                     type="button"
                                     className="post-button"
                                     style={{ marginTop: '0.5rem', padding: '0.3rem 0.8rem', fontSize: '0.8rem' }}
@@ -183,8 +263,32 @@ export default function DiscussionBoard() {
                                 >
                                     {post.has_upvoted ? '▲ Upvoted' : '△ Upvote'} ({post.upvote_count})
                                 </button>
+
+                                <div className="comments-section">
+                                    {post.comments && post.comments.map((comment) => renderComment(post.id, comment))}
+
+                                    <div className="compose-row comment-compose">
+                                        <input
+                                            type="text"
+                                            placeholder="Write a comment..."
+                                            value={commentDrafts[post.id] || ''}
+                                            onChange={(e) =>
+                                                setCommentDrafts({ ...commentDrafts, [post.id]: e.target.value })
+                                            }
+                                            onKeyDown={(e) => e.key === 'Enter' && handleAddComment(post.id)}
+                                        />
+                                        <button
+                                            type="button"
+                                            className="post-button"
+                                            onClick={() => handleAddComment(post.id)}
+                                        >
+                                            Comment
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         ))}
+
                     </div>
                 )}
             </div>
