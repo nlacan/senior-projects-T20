@@ -21,6 +21,15 @@ class StudyAbroadProgram(models.Model):
         max_digits=10, decimal_places=2, null=True, blank=True
     )
 
+    # country cost
+    country_cost = models.ForeignKey(
+        'CountryCost',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='budget_cost',
+    )
+
     #any extra information would be add here and be put here so descirption basically
     description = models.TextField()
 
@@ -106,3 +115,15 @@ class BudgetItem(models.Model):
 
     def __str__(self):
         return f"{self.program.title} - {self.label}"
+
+class CountryCost(models.Model):
+    country = models.CharField(max_length=100, unique=True)
+    monthly_estimate_usd = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    grocery_usd = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    rent_usd = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    utilities_usd = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    transport_usd = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    misc_usd = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+
+    def __str__(self):
+        return f"{self.country} (${self.monthly_estimate_usd}/mo)"
