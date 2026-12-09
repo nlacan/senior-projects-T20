@@ -270,3 +270,19 @@ export const createDiscussionComment = (
         method: 'POST',
         body: JSON.stringify({ body, parent }),
     })
+
+
+// Weather api return
+export interface WeatherPayload {
+  program_id: number | string | null;
+  city: string;
+  country: string;
+  temperature: number | null;
+  feels_like: number | null;
+  unit: 'F' | 'C';
+  humidity: number | null;
+  wind_speed: number | null;
+}
+
+export const getLocationWeather = (program_id: number,): Promise<WeatherPayload> =>
+    request<WeatherPayload>(`/programs/${program_id}/weather`, { method: 'GET',})
