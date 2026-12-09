@@ -270,3 +270,62 @@ export const createDiscussionComment = (
         method: 'POST',
         body: JSON.stringify({ body, parent }),
     })
+
+
+// Weather api return
+export interface WeatherPayload {
+  program_id: number | string | null;
+  city: string;
+  country: string;
+  temperature: number | null;
+  feels_like: number | null;
+  unit: 'F' | 'C';
+  humidity: number | null;
+  wind_speed: number | null;
+}
+
+export const getLocationWeather = (program_id: number,): Promise<WeatherPayload> =>
+    request<WeatherPayload>(`/programs/${program_id}/weather`, { method: 'GET',})
+
+// scholarship status values "SAVED" is the default when you first save one,
+// before you've actually applied/heard back
+export type ScholarshipStatus = 'SAVED' | 'APPLIED' | 'REJECTED' | 'RECEIVED'
+
+export interface BackendScholarship {
+    id: number
+    name: string
+    description: string
+    amount: string          // DRF serializes DecimalField as a string
+    deadline: string | null
+    link: string            // empty string (not null) when there's no apply link
+    program: number | null  // null = standalone, open to any student
+    status: ScholarshipStatus | null  // null = this student hasn't saved/applied yet
+}
+
+export interface BackendBudgetItem {
+    id: number
+    label: string
+    amount: string
+}
+
+// scholarships for a program (includes standalone ones open to anyone)
+export const getScholarships = (programId: number): Promise<BackendScholarship[]> =>
+    request<BackendScholarship[]>(`/programs/${programId}/scholarships`)
+
+// budget line items for a program
+export const getBudget = (programId: number): Promise<BackendBudgetItem[]> =>
+    request<BackendBudgetItem[]>(`/programs/${programId}/budget`)
+
+// set/update the logged-in student's status on one scholarship (save, apply, mark received, etc.)
+export const setScholarshipStatus = (
+    scholarshipId: number,
+    status: ScholarshipStatus
+): Promise<{ id: number; scholarship: number; status: ScholarshipStatus; updated_at: string }> =>
+    request(`/programs/scholarships/${scholarshipId}/status`, {
+        method: 'PUT',
+        body: JSON.stringify({ status }),
+    })
+
+// remove a scholarship from the student's saved list entirely
+export const removeScholarshipStatus = (scholarshipId: number): Promise<void> =>
+    request<unknown>(`/programs/scholarships/${scholarshipId}/status`, { method: 'DELETE' }).then(() => undefined)

@@ -1,7 +1,8 @@
 from rest_framework.permissions import IsAuthenticated
 from rest_framework import generics
-from .serializers import ProgramSerializer
-from .models import StudyAbroadProgram
+from django.db.models import Q
+from .serializers import ProgramSerializer, ScholarshipSerializer, ScholarshipStatusSerializer, BudgetItemSerializer
+from .models import StudyAbroadProgram, Scholarship, ScholarshipStatus, BudgetItem
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.response import Response
@@ -81,3 +82,54 @@ class ProgramWeatherView(APIView):
         }
 
         return Response(payload, status=status.HTTP_200_OK)
+
+class ProgramScholarshipsView(generics.ListAPIView):
+    # returns scholarships tied to this specific program, PLUS standalone
+    # scholarships (program=null) that are open to anyone regardless of program
+    permission_classes = [IsAuthenticated]
+    serializer_class = ScholarshipSerializer
+
+    def get_queryset(self):
+        pk = self.kwargs["pk"]
+        return Scholarship.objects.filter(Q(program_id=pk) | Q(program__isnull=True))
+
+    def get_serializer_context(self):
+        return {"request": self.request}
+
+
+class ProgramBudgetView(generics.ListAPIView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = BudgetItemSerializer
+
+    def get_queryset(self):
+        return BudgetItem.objects.filter(program_id=self.kwargs["pk"])
+
+
+class ScholarshipStatusView(APIView):
+    # create-or-update the logged-in student's status for one scholarship
+    # (saving, applying, marking rejected/received are all the same action:
+    # set/overwrite this student's one status row for that scholarship)
+    permission_classes = [IsAuthenticated]
+
+    def put(self, request, pk=None):
+        scholarship = get_object_or_404(Scholarship, pk=pk)
+        new_status = request.data.get("status")
+
+        valid_statuses = [choice[0] for choice in ScholarshipStatus.Status.choices]
+        if new_status not in valid_statuses:
+            return Response(
+                {"error": f"status must be one of {valid_statuses}"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        status_row, _ = ScholarshipStatus.objects.update_or_create(
+            student=request.user,
+            scholarship=scholarship,
+            defaults={"status": new_status},
+        )
+        return Response(ScholarshipStatusSerializer(status_row).data, status=status.HTTP_200_OK)
+
+    def delete(self, request, pk=None):
+        # "unsave", just delete the status row entirely so it drops out of Saved
+        ScholarshipStatus.objects.filter(student=request.user, scholarship_id=pk).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

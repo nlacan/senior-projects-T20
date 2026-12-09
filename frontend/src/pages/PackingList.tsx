@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { mockPrograms } from '../mockData'
+import { type WeatherPayload, getLocationWeather, getProfile, type BackendProgram } from '../api'
 import './PackingList.css'
 
 interface PackingItem {
@@ -74,12 +74,89 @@ const initialSections: PackingSection[] = [
     },
 ]
 
-function getClimateAndClothing(country?: string, term?: string): ClimateInfo {
-    const termLower = term?.toLowerCase() ?? ''
+function getClimateAndClothingFromPayload(
+    weather: WeatherPayload | null,
+    isLoading: boolean,
+    fallbackTerm?: string
+): ClimateInfo {
+    if (isLoading) {
+        return {
+            tempText: 'Loading...',
+            season: 'default',
+            clothingItems: [],
+        }
+    }
 
+    if (weather && weather.temperature !== null) {
+        const temp = Math.round(weather.temperature)
+        const unit = weather.unit || 'F'
+
+        const tempInF = unit === 'C' ? (temp * 9) / 5 + 32 : temp
+        const altTemp =
+            unit === 'F'
+                ? `${Math.round(((temp - 32) * 5) / 9)}°C`
+                : `${Math.round((temp * 9) / 5 + 32)}°F`
+        const tempText = `${temp}°${unit} / ${altTemp}`
+
+        if (tempInF < 50) {
+            return {
+                tempText,
+                season: 'winter',
+                clothingItems: [
+                    { id: 101, name: 'Heavy Winter Coat', checked: false },
+                    { id: 102, name: 'Thermal Sweaters', checked: false },
+                    { id: 103, name: 'Gloves & Scarf', checked: false },
+                    { id: 104, name: 'Warm Boots', checked: false },
+                ],
+            }
+        }
+
+        if (tempInF >= 77) {
+            return {
+                tempText,
+                season: 'summer',
+                clothingItems: [
+                    { id: 105, name: 'Lightweight T-shirts', checked: false },
+                    { id: 106, name: 'Shorts', checked: false },
+                    { id: 107, name: 'Sunglasses & Sun Hat', checked: false },
+                    { id: 108, name: 'Breathable Sneakers / Sandals', checked: false },
+                ],
+            }
+        }
+
+        if (tempInF < 65) {
+            return {
+                tempText,
+                season: 'fall',
+                clothingItems: [
+                    { id: 109, name: 'Light Jacket / Cardigan', checked: false },
+                    { id: 110, name: 'Long-Sleeve Shirts', checked: false },
+                    { id: 111, name: 'Jeans / Trousers', checked: false },
+                    ...(weather.humidity !== null && weather.humidity > 70
+                        ? [{ id: 112, name: 'Compact Umbrella', checked: false }]
+                        : []),
+                ],
+            }
+        }
+
+        return {
+            tempText,
+            season: 'spring',
+            clothingItems: [
+                { id: 113, name: 'Light Windbreaker', checked: false },
+                { id: 114, name: 'T-shirts & Layering Tops', checked: false },
+                { id: 115, name: 'Comfortable Walking Shoes', checked: false },
+                ...(weather.humidity !== null && weather.humidity > 70
+                    ? [{ id: 116, name: 'Compact Umbrella', checked: false }]
+                    : []),
+            ],
+        }
+    }
+
+    const termLower = fallbackTerm?.toLowerCase() ?? ''
     if (termLower.includes('winter')) {
         return {
-            tempText: country === 'Japan' ? '41°F / 5°C' : '45°F / 7°C',
+            tempText: '45°F / 7°C',
             season: 'winter',
             clothingItems: [
                 { id: 101, name: 'Heavy Winter Coat', checked: false },
@@ -92,7 +169,7 @@ function getClimateAndClothing(country?: string, term?: string): ClimateInfo {
 
     if (termLower.includes('summer')) {
         return {
-            tempText: country === 'Japan' ? '82°F / 28°C' : '84°F / 29°C',
+            tempText: '84°F / 29°C',
             season: 'summer',
             clothingItems: [
                 { id: 105, name: 'Lightweight T-shirts', checked: false },
@@ -105,7 +182,7 @@ function getClimateAndClothing(country?: string, term?: string): ClimateInfo {
 
     if (termLower.includes('fall')) {
         return {
-            tempText: country === 'Japan' ? '61°F / 16°C' : '64°F / 18°C',
+            tempText: '64°F / 18°C',
             season: 'fall',
             clothingItems: [
                 { id: 109, name: 'Light Jacket / Cardigan', checked: false },
@@ -118,7 +195,7 @@ function getClimateAndClothing(country?: string, term?: string): ClimateInfo {
 
     if (termLower.includes('spring')) {
         return {
-            tempText: country === 'Spain' ? '68°F / 20°C' : '63°F / 17°C',
+            tempText: '63°F / 17°C',
             season: 'spring',
             clothingItems: [
                 { id: 113, name: 'Light Windbreaker', checked: false },
@@ -129,7 +206,7 @@ function getClimateAndClothing(country?: string, term?: string): ClimateInfo {
     }
 
     return {
-        tempText: '[X]',
+        tempText: '--',
         season: 'default',
         clothingItems: [
             { id: 4, name: 'T-shirts', checked: false },
@@ -138,6 +215,7 @@ function getClimateAndClothing(country?: string, term?: string): ClimateInfo {
         ],
     }
 }
+
 
 function WeatherIcon({ season }: { season: ClimateInfo['season'] }) {
     if (season === 'winter') {
@@ -194,130 +272,182 @@ function WeatherIcon({ season }: { season: ClimateInfo['season'] }) {
     )
 }
 
-function getSavedUserName(): string {
-    // Check common profile object keys in localStorage
-    const profileJson =
-        localStorage.getItem('profile') ||
-        localStorage.getItem('userProfile') ||
-        localStorage.getItem('user')
-
-    if (profileJson) {
-        try {
-            const parsed = JSON.parse(profileJson)
-            // Handle nested profile objects (e.g., user.profile.first_name) or flat ones
-            const profile = parsed.profile ?? parsed
-            const fullName =
-                profile.firstName ||
-                profile.first_name ||
-                profile.name ||
-                profile.fullName ||
-                profile.username
-
-            if (fullName) return fullName
-        } catch {
-            // If it was stored as a plain string instead of JSON, return it directly
-            if (profileJson.trim()) return profileJson.trim()
-        }
-    }
-
-    // Fallback to direct string keys
-    const directName =
-        localStorage.getItem('profile_name') ||
-        localStorage.getItem('user_name') ||
-        localStorage.getItem('username')
-
-    return directName || 'User'
-}
-
 
 export default function PackingList() {
-    const userName = getSavedUserName()
-    const selectedID = localStorage.getItem('selected_program')
-    const selectedProgram = mockPrograms.find((p) => p.id === selectedID)
-
-    const climate = getClimateAndClothing(
-        selectedProgram?.country,
-        selectedProgram?.term
-    )
-
-    const storageKey = selectedID
-        ? `packing_list_sections_${selectedID}`
-        : 'packing_list_sections_default'
-
-    const buildDefaultSections = (): PackingSection[] =>
-        initialSections.map((sec) =>
-            sec.id === 'section-2'
-                ? { ...sec, items: climate.clothingItems.map((item) => ({ ...item })) }
-                : { ...sec, items: sec.items.map((item) => ({ ...item })) }
-        )
-
-    const [sections, setSections] = useState<PackingSection[]>(() => {
-        const saved = localStorage.getItem(storageKey)
-        return saved ? JSON.parse(saved) : buildDefaultSections()
-    })
-
+    // 1. ALL useState hooks at the very top (unconditional)
+    const [userName, setUserName] = useState('User')
+    const [selectedProgram, setSelectedProgram] = useState<BackendProgram | null>(null)
+    const [weather, setWeather] = useState<WeatherPayload | null>(null)
+    const [isLoadingWeather, setIsLoadingWeather] = useState(false)
+    const [sections, setSections] = useState<PackingSection[]>(initialSections)
     const [itemName, setItemName] = useState('')
     const [selectedSection, setSelectedSection] = useState('section-1')
 
-    const handleToggleItem = (sectionId: string, itemId: number) => {
-        const updated = sections.map((sec) =>
-            sec.id === sectionId
-                ? {
-                      ...sec,
-                      items: sec.items.map((item) =>
-                          item.id === itemId
-                              ? { ...item, checked: !item.checked }
-                              : item
-                      ),
-                  }
-                : sec
+    const WEATHER_CACHE_PREFIX = 'weather_cache_'
+
+    function readCachedWeather(programId: number): WeatherPayload | null {
+        try {
+            const raw = sessionStorage.getItem(`${WEATHER_CACHE_PREFIX}${programId}`)
+            if (!raw) return null
+            return JSON.parse(raw) as WeatherPayload
+        } catch {
+            return null
+        }
+    }
+
+    function writeCachedWeather(programId: number, payload: WeatherPayload): void {
+        try {
+            sessionStorage.setItem(`${WEATHER_CACHE_PREFIX}${programId}`, JSON.stringify(payload))
+        } catch {
+            // Ignore storage quota or privacy mode errors
+        }
+    }
+
+
+    // Fetch profile & favorite_program
+    useEffect(() => {
+        let isMounted = true
+
+        getProfile()
+            .then((data: any) => {
+                if (!isMounted || !data) return
+
+                const name =
+                    data.first_name ||
+                    data.user?.first_name ||
+                    data.email ||
+                    data.user?.email
+                if (name) setUserName(name)
+
+                const fav = data.favorite_program
+                if (fav !== undefined && fav !== null) {
+                    if (typeof fav === 'object') {
+                        setSelectedProgram(fav)
+                    }
+                }
+            })
+            .catch((err) => {
+                console.error('Failed to load profile:', err)
+            })
+
+        return () => {
+            isMounted = false
+        }
+    }, [])
+
+    // Fetch weather for selectedProgram.id only when uncached
+    useEffect(() => {
+        const programId = Number(selectedProgram?.id)
+        if (!programId || Number.isNaN(programId)) {
+            setWeather(null)
+            setIsLoadingWeather(false)
+            return
+        }
+
+        const cached = readCachedWeather(programId)
+        if (cached) {
+            setWeather(cached)
+            setIsLoadingWeather(false)
+            return
+        }
+
+        let isMounted = true
+        setIsLoadingWeather(true)
+
+        getLocationWeather(programId)
+            .then((data) => {
+                if (!isMounted) return
+                setWeather(data)
+                if (data) {
+                    writeCachedWeather(programId, data)
+                }
+            })
+            .catch((err) => {
+                console.error('Failed to fetch location weather:', err)
+                if (isMounted) setWeather(null)
+            })
+            .finally(() => {
+                if (isMounted) setIsLoadingWeather(false)
+            })
+
+        return () => {
+            isMounted = false
+        }
+    }, [selectedProgram?.id])
+
+    // 4. Plain calculation (NOT a hook)
+    const climate = getClimateAndClothingFromPayload(
+        weather,
+        isLoadingWeather,
+        selectedProgram?.term
+    )
+
+    // 5. Effect 3: Sync clothing items when weather updates
+    useEffect(() => {
+        if (isLoadingWeather) return
+
+        setSections((prev) =>
+            prev.map((sec) =>
+                sec.id === 'section-2'
+                    ? { ...sec, items: climate.clothingItems.map((item) => ({ ...item })) }
+                    : sec
+            )
         )
-        setSections(updated)
-        localStorage.setItem(storageKey, JSON.stringify(updated))
+    }, [weather, isLoadingWeather, selectedProgram?.id])
+
+    // 6. Plain event handlers (NOT hooks)
+    const handleAddItem = (e: FormEvent) => {
+        e.preventDefault()
+        const trimmed = itemName.trim()
+        if (!trimmed) return
+
+        setSections((prev) =>
+            prev.map((sec) =>
+                sec.id === selectedSection
+                    ? { ...sec, items: [...sec.items, { id: Date.now(), name: trimmed, checked: false }] }
+                    : sec
+            )
+        )
+        setItemName('')
+    }
+
+    const handleToggleItem = (sectionId: string, itemId: number) => {
+        setSections((prev) =>
+            prev.map((sec) =>
+                sec.id === sectionId
+                    ? {
+                          ...sec,
+                          items: sec.items.map((item) =>
+                              item.id === itemId ? { ...item, checked: !item.checked } : item
+                          ),
+                      }
+                    : sec
+            )
+        )
     }
 
     const handleRemoveItem = (sectionId: string, itemId: number) => {
-        const updated = sections.map((sec) =>
-            sec.id === sectionId
-                ? {
-                      ...sec,
-                      items: sec.items.filter((item) => item.id !== itemId),
-                  }
-                : sec
+        setSections((prev) =>
+            prev.map((sec) =>
+                sec.id === sectionId
+                    ? { ...sec, items: sec.items.filter((item) => item.id !== itemId) }
+                    : sec
+            )
         )
-        setSections(updated)
-        localStorage.setItem(storageKey, JSON.stringify(updated))
     }
 
     const handleResetDefaults = () => {
-        const defaults = buildDefaultSections()
-        setSections(defaults)
-        localStorage.removeItem(storageKey)
-    }
-
-    const handleAddItem = (e: React.FormEvent) => {
-        e.preventDefault()
-        if (!itemName.trim()) return
-
-        const newItem: PackingItem = {
-            id: Date.now(),
-            name: itemName.trim(),
-            checked: false,
-        }
-
-        const updated = sections.map((sec) =>
-            sec.id === selectedSection
-                ? { ...sec, items: [...sec.items, newItem] }
-                : sec
+        setSections(
+            initialSections.map((sec) =>
+                sec.id === 'section-2'
+                    ? { ...sec, items: climate.clothingItems.map((item) => ({ ...item })) }
+                    : { ...sec, items: sec.items.map((item) => ({ ...item })) }
+            )
         )
-        setSections(updated)
-        localStorage.setItem(storageKey, JSON.stringify(updated))
-        setItemName('')
     }
 
     return (
         <div className="packing-page">
-            {/* Top Header */}
             <header className="packing-top-bar">
                 <Link to="/dashboard" className="header-back-btn">
                     ← Dashboard
@@ -326,23 +456,20 @@ export default function PackingList() {
                 <div className="header-spacer" />
             </header>
 
-            {/* Main Two-Column Body */}
             <div className="packing-body">
-                {/* Left Column */}
                 <div className="packing-left">
-                    {/* Region Climate Card */}
-                    <div className="packing-card climate-card">
+                    <section className="packing-card climate-card" aria-label="Region Climate">
                         <div className="card-header-bar">Region Climate</div>
                         <div className="climate-content">
                             <p>
-                                <strong>Program Location :</strong>{' '}
+                                <strong>Program Location:</strong>{' '}
                                 {selectedProgram
-                                    ? `${selectedProgram.name} (${selectedProgram.country})`
+                                    ? `${selectedProgram.title} (${selectedProgram.host_country})`
                                     : 'No program selected'}
                             </p>
                             <p>
                                 <strong>Term Selected:</strong>{' '}
-                                {selectedProgram ? selectedProgram.term : 'N/A'}
+                                {selectedProgram?.term ?? 'N/A'}
                             </p>
 
                             <div className="weather-icon" aria-hidden="true">
@@ -353,10 +480,9 @@ export default function PackingList() {
                                 Average Temperature: {climate.tempText}
                             </p>
                         </div>
-                    </div>
+                    </section>
 
-                    {/* Add an Item Card */}
-                    <div className="packing-card add-item-card">
+                    <section className="packing-card add-item-card" aria-label="Add an Item">
                         <div className="card-header-bar">Add an Item</div>
                         <form className="add-item-form" onSubmit={handleAddItem}>
                             <div className="form-row">
@@ -389,11 +515,10 @@ export default function PackingList() {
                                 Add Item to List
                             </button>
                         </form>
-                    </div>
+                    </section>
                 </div>
 
-                {/* Right Column: Packing List Grid */}
-                <div className="packing-right">
+                <section className="packing-right" aria-label="Packing List">
                     <div className="card-header-bar packing-list-header">
                         <span>Packing List</span>
                         <button
@@ -413,38 +538,52 @@ export default function PackingList() {
                                         {section.title}
                                     </div>
                                     <div className="section-items-list">
-                                        {section.items.map((item) => (
-                                            <div key={item.id} className="item-row">
-                                                <label className="item-label">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={item.checked}
-                                                        onChange={() =>
-                                                            handleToggleItem(section.id, item.id)
+                                        {section.items.map((item) => {
+                                            const checkboxId = `item-${section.id}-${item.id}`
+                                            return (
+                                                <div key={item.id} className="item-row">
+                                                    <label
+                                                        htmlFor={checkboxId}
+                                                        className="item-label"
+                                                    >
+                                                        <input
+                                                            id={checkboxId}
+                                                            type="checkbox"
+                                                            checked={item.checked}
+                                                            onChange={() =>
+                                                                handleToggleItem(
+                                                                    section.id,
+                                                                    item.id
+                                                                )
+                                                            }
+                                                        />
+                                                        <span>{item.name}</span>
+                                                    </label>
+                                                    <button
+                                                        type="button"
+                                                        className="remove-item-btn"
+                                                        onClick={() =>
+                                                            handleRemoveItem(
+                                                                section.id,
+                                                                item.id
+                                                            )
                                                         }
-                                                    />
-                                                    <span>{item.name}</span>
-                                                </label>
-                                                <button
-                                                    type="button"
-                                                    className="remove-item-btn"
-                                                    onClick={() =>
-                                                        handleRemoveItem(section.id, item.id)
-                                                    }
-                                                    aria-label={`Remove ${item.name}`}
-                                                    title="Remove item"
-                                                >
-                                                    ×
-                                                </button>
-                                            </div>
-                                        ))}
+                                                        aria-label={`Remove ${item.name}`}
+                                                        title="Remove item"
+                                                    >
+                                                        ×
+                                                    </button>
+                                                </div>
+                                            )
+                                        })}
                                     </div>
                                 </div>
                             ))}
                         </div>
                     </div>
-                </div>
+                </section>
             </div>
         </div>
     )
 }
+
