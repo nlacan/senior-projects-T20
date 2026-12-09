@@ -15,13 +15,11 @@ export default function BookAppointment() {
                Welcome to the Book Appointment! Here you can find information about booking appointments for different services.
                Use the filters to narrow down your search based on your destination and other criteria.
             </p>
-            <a 
-                href="https://www.unr.edu/oiss"
-                target="_blank"
-                rel="noopener noreferrer"
+             <a
+                href="http://127.0.0.1:8000/advisor/book/"
                 className="book-appointment-button"
-                >
-                    Book Appointment
+            >
+                Book Appointment
             </a>
         </div>
     )

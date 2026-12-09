@@ -64,6 +64,8 @@ INSTALLED_APPS = [
     "account",
     "program",
     "discussionBoard",
+    "appointment",
+    "advisor",
 ]
 
 MIDDLEWARE = [
@@ -82,7 +84,7 @@ ROOT_URLCONF = 'backend.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -172,3 +174,6 @@ AUTH_USER_MODEL = 'account.User'
 
 # Github Actions
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# backend/backend/settings.py
+APPOINTMENT_BASE_TEMPLATE = 'base.html'

@@ -11,3 +11,4 @@ python-dotenv
 coverage
 requests
 beautifulsoup4
+django-appointment
