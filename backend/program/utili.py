@@ -47,3 +47,4 @@ def fetch_weather(location: str) -> dict | None:
         }
     except requests.RequestException:
         return None
+

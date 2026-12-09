@@ -28,6 +28,26 @@ class StudyAbroadProgram(models.Model):
     #stores the website link for the program
     source_url = models.URLField(max_length=1000, blank=True, default="")
 
+    # Budget fk
+    country_cost = models.ForeignKey(       
+         'CountryCost',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='budget_cost')
+    
     #return program name when displaying the object
     def __str__(self):
         return self.title
+
+class CountryCost(models.Model):
+    country = models.CharField(max_length=100, unique=True)
+    monthly_estimate_usd = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    grocery_usd = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    rent_usd = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    utilities_usd = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    transport_usd = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    misc_usd = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+
+    def __str__(self):
+        return f"{self.country} (${self.monthly_estimate_usd}/mo)"
