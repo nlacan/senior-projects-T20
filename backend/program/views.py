@@ -133,3 +133,55 @@ class ScholarshipStatusView(APIView):
         # "unsave", just delete the status row entirely so it drops out of Saved
         ScholarshipStatus.objects.filter(student=request.user, scholarship_id=pk).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ProgramCompareView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        #get the IDS of the two selected programs
+        first = request.query_params.get("first")
+        second = request.query_params.get("second")
+
+        #this should validate program IDs
+        try:
+            first_id = int(first)
+            second_id = int(second)
+        except (ValueError, TypeError):
+            return Response(
+                {"error": "please select two vaild programs."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        #make sure the IDs are within a vaild range 
+        if not(0< first_id<= 2**63 -1 and
+               0<second_id <= 2**63-1):
+            return Response({"error":"Invalid program ID."},status =status.HTTP_400_BAD_REQUEST)
+
+        #prevent comparing the same program 
+        if first_id == second_id:
+            return Response({"error":"please select two diffrent programs"},status =status.HTTP_400_BAD_REQUEST)
+
+        #retrieve both programs form the database
+        programs = StudyAbroadProgram.objects.in_bulk(
+            [first_id, second_id]
+        )
+        #check if both programs exist 
+        if first_id not in programs or second_id not in programs:
+            return Response(
+                {"error":"one or both programs were not found"},
+                status = status.HTTP_404_NOT_FOUND
+            )
+
+        #serialize both programs
+        first_data= ProgramSerializer(programs[first_id]).data
+        second_data = ProgramSerializer(programs[second_id]).data
+
+
+        #return the program information to the frontend 
+        return Response({
+            "first_program": first_data,
+            "second_program": second_data
+        },status=status.HTTP_200_OK
+        )
+        

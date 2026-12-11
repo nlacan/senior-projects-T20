@@ -17,5 +17,7 @@ urlpatterns = [
 
     ## Set/update/remove the logged-in student's status on one scholarship
     path('scholarships/<int:pk>/status', views.ScholarshipStatusView.as_view(), name='scholarshipStatus'),
-
+    
+    ## Compare two selected study abroad programs
+    path('compare', views.ProgramCompareView.as_view(), name='programCompare'),
 ]
