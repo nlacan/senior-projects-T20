@@ -204,6 +204,21 @@ export const removeWishlistProgram = (programId: number): Promise<StudentProfile
 export const getPrograms = (): Promise<BackendProgram[]> =>
     request<BackendProgram[]>('/programs/get')
 
+//Response containing both selected programs
+export interface ProgramCompareResponse {
+    first_program: BackendProgram
+    second_program: BackendProgram
+}
+
+// Retrieve two programs for side-by-side comparison
+export const comparePrograms = (
+    firstId: number,
+    secondId: number
+): Promise<ProgramCompareResponse> =>
+    request<ProgramCompareResponse>(
+        `/programs/compare?first=${firstId}&second=${secondId}`
+    )
+
 export interface DiscussionCommentResponse {
     id: number
     post: number

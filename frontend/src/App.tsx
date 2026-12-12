@@ -21,6 +21,7 @@ import ScholarshipMatcher from './pages/ScholarshipMatcher'
 import BudgetCalculator from './pages/BudgetCalculator'
 import DiscussionBoard from './pages/DiscussionBoard'
 import ExportSummary from './pages/ExportPDF'
+import ComparePrograms from './pages/ComparePrograms'
 
 export default function App() {
   return (
@@ -44,6 +45,7 @@ export default function App() {
         <Route path="/budget-calculator" element={<BudgetCalculator />} />
         <Route path="/discussion-board" element={<DiscussionBoard />} />
         <Route path="/export-summary" element={<ExportSummary />} />
+        <Route path="/compare-programs" element={<ComparePrograms />} />
       </Route>
 
       {/* catcher for any other address goes back to the home page */}
