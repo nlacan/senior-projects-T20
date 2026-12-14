@@ -1,0 +1,73 @@
+<!--
+    Shared Django layout template for the Study Abroad Planner.
+    Provides a consistent header, user greeting, background image,
+    and back navigation across all pages. Other Django templates
+    can inherit this layout to maintain a consistent design
+    without duplicating code.
+-->
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset ="UTF-8">
+    <meta name="viewport" content ="width=device-width,initial-scale=1.0">
+
+    <title>
+        {% block title %}Study Abroad <Planner>{% endblock %}
+    </title>
+    
+    <link rel ="stylesheet" href="{% static 'css/layout.css' %}">
+
+    {% block extra_css %}
+    {% endblock %}
+</head>
+
+<body>
+
+    <!-- Shared header -->
+    <header class="layout-header">
+
+        <div></div>
+        
+        <!-- Greeting for the current user -->
+        <div class ="header-title">
+            {% block greeting %}
+                {% if user.is_authenticated %}
+                    Hello, {{ user.first_name|default:"User" }}
+                {% else %}
+                    Hello, Guest
+                {% endif %}
+            {% endblock %}
+        </div>
+
+        <!-- Optional header buttons-->
+        <div class = "header-actions">
+            {% block header_actions %}
+            {% endblock %}
+        </div>
+        
+    </header>
+
+    <!-- Content for individual pages -->
+    <main class ="layout-content">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Shared back navigation -->
+    {% block navigation %}
+        {% if back_url %}
+            <a href ="{{ back_url}}" class = "back-button">
+                Back
+            </a>
+        {% endif %}
+    {% endblock %}
+
+    {% block extra_js %}
+    {% endblock %}
+
+</body>
+</html>
+
+   

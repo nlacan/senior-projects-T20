@@ -1,0 +1,155 @@
+/*
+    Styling for the Django program comparison page.
+    Provides the selection form, side-by-side comparison table,
+    and highlighting for matching and different attributes.
+*/
+
+.compare-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+/* Program selection form */
+.compare-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 25px;
+}
+
+.program-select {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+}
+
+.program-select label {
+    font-weight: bold;
+}
+
+.program-select select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--primary-blue);
+    border-radius: 8px;
+    background-color: white;
+    font-size: 16px;
+}
+
+/* Compare button */
+.compare-form button {
+    grid-column: 1 / -1;
+    justify-self: center;
+    padding: 12px 30px;
+    font-size: 16px;
+}
+
+/* Comparison results */
+.comparison-results {
+    margin-top: 30px;
+    overflow-x: auto;
+}
+
+.comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    background-color: white;
+}
+
+/* Table headings */
+.comparison-table thead {
+    background-color: var(--primary-blue);
+    color: white;
+}
+
+.comparison-table th,
+.comparison-table td {
+    padding: 15px;
+    border: 1px solid var(--primary-blue);
+    overflow-wrap: anywhere;
+}
+
+.comparison-table th:first-child {
+    width: 18%;
+}
+
+.comparison-table tbody th {
+    background-color: var(--panel-blue);
+    text-align: left;
+}
+
+/* Matching attributes */
+.matching td {
+    background-color: #dceef9;
+}
+
+/* Different attributes */
+.different td {
+    background-color: #fef3c7;
+}
+
+/* Missing program information */
+.missing td {
+    background-color: white;
+}
+
+/* Form validation errors */
+.errorlist {
+    color: #b91c1c;
+    text-align: left;
+}
+
+.compare-form > .errorlist {
+    grid-column: 1 / -1;
+}
+
+/* Smaller screens */
+@media (max-width: 600px) {
+    .compare-form {
+        grid-template-columns: 1fr;
+    }
+
+    .comparison-table {
+        min-width: 600px;
+    }
+}
+/* Refine comparison layout */
+.compare-container .layout-panel {
+    padding: 20px;
+    background-color: #c3e3fa;
+}
+
+.compare-container .panel-header {
+    border-radius: 5px;
+}
+
+.compare-form {
+    padding: 0;
+    gap: 15px;
+}
+
+.comparison-results {
+    margin-top: 20px;
+    padding: 0;
+}
+
+.comparison-results p {
+    margin: 5px 0;
+}
+
+.comparison-table th,
+.comparison-table td {
+    padding: 10px;
+}
+/* Improve spacing around comparison results */
+.comparison-results {
+    margin-top: 15px;
+    padding: 0 20px 20px;
+}
+
+.comparison-results p {
+    margin: 8px 0;
+}

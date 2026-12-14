@@ -1,0 +1,95 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Compare Programs{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/compare_programs.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="compare-container">
+
+    <h1 class="page-title">Compare Programs</h1>
+
+    <!-- Program selection form -->
+    <div class="layout-panel">
+
+        <div class="panel-header">
+            Select Two Study Abroad Programs
+        </div>
+
+        <form method="GET" class="compare-form">
+
+            <div class="program-select">
+                {{ form.first.label_tag }}
+                {{ form.first }}
+                {{ form.first.errors }}
+            </div>
+
+            <div class="program-select">
+                {{ form.second.label_tag }}
+                {{ form.second }}
+                {{ form.second.errors }}
+            </div>
+
+            {{ form.non_field_errors }}
+
+            <button type="submit" class="layout-button">
+                Compare Programs
+            </button>
+
+        </form>
+
+    <!-- Display comparison results -->
+    {% if rows %}
+         
+        <div class="comparison-results">
+            <p>Blue: Matching attributes</p>
+            <p>Yellow: Different attributes</p>
+            <table class="comparison-table">
+
+                <thead>
+                    <tr>
+                        <th>Attribute</th>
+                        <th>{{ first.title }}</th>
+                        <th>{{ second.title }}</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for row in rows %}
+                        <tr class="{{ row.comparison }}">
+                            <th scope="row">{{ row.label }}</th>
+
+                            <td>
+                                {% if row.first == None or row.first == "" %}
+                                    Not available
+                                {% else %}
+                                    {{ row.first }}
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if row.second == None or row.second == "" %}
+                                    Not available
+                                {% else %}
+                                    {{ row.second }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+            
+        {% endif %}
+        
+    </div>
+
+</div>
+
+{% endblock %}

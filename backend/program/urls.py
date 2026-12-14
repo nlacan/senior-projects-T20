@@ -1,6 +1,7 @@
 from django.urls import path
 from . import views
-
+from . import django_views
+from django.contrib.auth.views import LoginView
 
 urlpatterns = [
     ## Returns list of programs
@@ -20,4 +21,11 @@ urlpatterns = [
     
     ## Compare two selected study abroad programs
     path('compare', views.ProgramCompareView.as_view(), name='programCompare'),
+
+    # Django page for FR-9 program comparison
+    path('compare-page/', django_views.compare_programs_page, name='programComparePage'),
+
 ]
+
+
+
