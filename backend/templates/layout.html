@@ -14,7 +14,7 @@
     <meta name="viewport" content ="width=device-width,initial-scale=1.0">
 
     <title>
-        {% block title %}Study Abroad <Planner>{% endblock %}
+        {% block title %}Study Abroad Planner{% endblock %}
     </title>
     
     <link rel ="stylesheet" href="{% static 'css/layout.css' %}">
@@ -26,6 +26,7 @@
 <body>
 
     <!-- Shared header -->
+    {% block header %}
     <header class="layout-header">
 
         <div></div>
@@ -48,19 +49,21 @@
         </div>
         
     </header>
-
+    {% endblock %}
     <!-- Content for individual pages -->
     <main class ="layout-content">
         {% block content %}
         {% endblock %}
     </main>
 
-    <!-- Shared back navigation -->
+       <!-- Shared back navigation -->
     {% block navigation %}
         {% if back_url %}
-            <a href ="{{ back_url}}" class = "back-button">
-                Back
-            </a>
+            <div class="layout-navigation">
+                <a href="{{ back_url }}" class="back-button">
+                    ← {{ back_label|default:"Back" }}
+                </a>
+            </div>
         {% endif %}
     {% endblock %}
 

@@ -32,6 +32,8 @@ body {
     background-color: #3d6d87;
     padding: 16px 24px;
     color: white;
+    min-height: 68px;
+    box-sizing: border-box;
 }
 
 /* User greeting */
@@ -119,4 +121,9 @@ body {
 /* Header buttons */
 .header-actions {
     text-align: right;
+}
+/* Shared back navigation positioning */
+.layout-navigation {
+    text-align: center;
+    padding: 0 20px 25px;
 }
