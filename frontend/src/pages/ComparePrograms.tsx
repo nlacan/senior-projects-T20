@@ -1,3 +1,12 @@
+/**
+ * ComparePrograms.tsx allows users to select two study abroad programs
+ * and compare their information side by side. Program data is retrieved
+ * from the Django backend, including location, university, term, tuition
+ * cost, and description. Matching and different attributes are highlighted
+ * using different colors, with validation for invalid selections and
+ * handling for missing program information.
+ */
+
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { getPrograms, comparePrograms } from '../api'
