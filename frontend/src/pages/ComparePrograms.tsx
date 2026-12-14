@@ -336,12 +336,11 @@ export default function ComparePrograms() {
 
             {/* Return to dashboard */}
             <button
-                className="compare-back"
-                onClick={() => navigate('/dashboard')}
-            >
-                Back to Dashboard
-            </button>
-
+            className="compare-back"
+            onClick={() => navigate('/programs')}
+>
+            ← Back to Programs
+        </button>
         </div>
     )
 }
