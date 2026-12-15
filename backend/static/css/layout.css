@@ -43,15 +43,21 @@ body {
     font-weight: bold;
 }
 
-/* Back button */
+/* Shared back navigation button */
 .back-button {
-    display: inline-block;
-    padding: 10px 24px;
+    position: fixed;
+    bottom: 25px;
+    left: 20px;
     background-color: #f5d976;
     color: #1f3b4d;
-    border-radius: 25px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 999px;
     text-decoration: none;
-    font-weight: bold;
+    font-weight: 600;
+    font-size: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    z-index: 100;
 }
 
 .back-button:hover {
