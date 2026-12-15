@@ -124,17 +124,12 @@ export default function ProgramsList() {
                     </div>
                 )}
                 {!isSelecting && (
-                    <div className="program-action-buttons">
                     <button className="plan-action-button" onClick={() => setIsSelecting(true)}>
                         {selectedProgram ? 'Change Program' : 'Select a Program'}
                     </button>
-                
-                <Link to="/compare-programs" className="plan-action-button">
-                    Compare Programs
-                </Link>
+                )}
             </div>
-            )}
-            </div>
+
             <div className="section-box wishlist-section">
                 <div className="section-header-bar">Wishlist</div>
                 {wishlistPrograms.length === 0 ? (

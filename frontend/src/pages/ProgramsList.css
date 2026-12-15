@@ -228,23 +228,3 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     z-index: 10;
 }
-/* Program action buttons */
-.program-action-buttons {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 12px;
-}
-
-.program-action-buttons .plan-action-button {
-    width: auto;
-    margin: 0;
-    padding: 8px 24px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    font-family: inherit;
-    line-height: 1.4;
-    text-decoration: none;
-    box-sizing: border-box;
-}
