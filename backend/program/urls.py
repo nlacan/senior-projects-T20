@@ -27,8 +27,9 @@ urlpatterns = [
     path('compare-page/', django_views.compare_programs_page, name='programComparePage'),
 
     # Django login for program comparison
-    path('compare-login/', LoginView.as_view(template_name='program/compare_login.html', next_page='programComparePage'), name='programCompareLogin'),
+    path('compare-login/', LoginView.as_view(template_name='program/login.html', next_page='programComparePage'), name='programCompareLogin'),
 ]
+
 
 
 
