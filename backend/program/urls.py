@@ -1,5 +1,7 @@
 from django.urls import path
 from . import views
+from . import django_views
+from django.contrib.auth.views import LoginView
 
 
 urlpatterns = [
@@ -17,5 +19,17 @@ urlpatterns = [
 
     ## Set/update/remove the logged-in student's status on one scholarship
     path('scholarships/<int:pk>/status', views.ScholarshipStatusView.as_view(), name='scholarshipStatus'),
+    
+    ## Compare two selected study abroad programs
+    path('compare', views.ProgramCompareView.as_view(), name='programCompare'),
 
+    # Django page for FR-9 program comparison
+    path('compare-page/', django_views.compare_programs_page, name='programComparePage'),
+
+    # Django login for program comparison
+    path('compare-login/', LoginView.as_view(template_name='program/login.html', next_page='programComparePage'), name='programCompareLogin'),
 ]
+
+
+
+
