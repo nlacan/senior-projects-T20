@@ -64,9 +64,13 @@ INSTALLED_APPS = [
     "account",
     "program",
     "discussionBoard",
-    "appointment",
+    # "appointment",
     "advisor",
+    "medical"
 ]
+
+## Djangos AUTH
+LOGIN_URL = "/account/login/"
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',

@@ -1,0 +1,217 @@
+[
+  {
+    "country": "Czech Republic",
+    "required_vaccines": [],
+    "recommended_vaccines": [
+      "Routine vaccinations (MMR, Tdap, Polio, Varicella, Influenza)",
+      "Hepatitis A",
+      "Hepatitis B",
+      "Tick-borne Encephalitis (for outdoor/rural stays during warmer months)"
+    ],
+    "restricted_or_banned_medications": [
+      {
+        "medication": "Controlled psychotropics & narcotics (e.g., Adderall, methylphenidate, opioids, benzodiazepines)",
+        "status": "restricted",
+        "notes": "Limited to a 30-day supply for personal use only; must be in original packaging in hand luggage with a Schengen-compliant specialist letter (ideally in English and Czech) and original prescription. Postal import of controlled psychotropics is prohibited."
+      }
+    ],
+    "ada_and_accessibility": {
+      "local_framework": "Anti-Discrimination Act & EU Accessibility Directives",
+      "general_notes": "Public transit in major hubs is steadily improving, though older university buildings and historic areas in Plzen often feature cobblestones, stairs, and narrow doorways.",
+      "program_accommodations_to_check": [
+        "Step-free dormitory housing",
+        "Extended exam time / note-taking via host international office",
+        "Specialist letter and medication documentation before departure"
+      ]
+    }
+  },
+  {
+    "country": "Germany",
+    "required_vaccines": [],
+    "recommended_vaccines": [
+      "Routine vaccinations (MMR, Tdap, Polio, Varicella, Influenza)",
+      "Hepatitis A",
+      "Hepatitis B",
+      "Tick-borne Encephalitis (for southern regions / outdoor stays)"
+    ],
+    "restricted_or_banned_medications": [
+      {
+        "medication": "ADHD stimulants, Benzodiazepines, Z-drugs, & Opioids",
+        "status": "restricted",
+        "notes": "Amount must match trip length; carry an original prescription and a Schengen/doctor's certificate."
+      },
+      {
+        "medication": "Testosterone",
+        "status": "restricted",
+        "notes": "Up to a 3-month supply with medical documentation."
+      },
+      {
+        "medication": "Cannabis & CBD products",
+        "status": "restricted",
+        "notes": "Only allowed as a travel supply with proper medical documentation; do not carry across borders unverified."
+      }
+    ],
+    "ada_and_accessibility": {
+      "local_framework": "Equal Opportunities for People with Disabilities Act (BGG)",
+      "general_notes": "Dresden and Ingolstadt feature accessible modern public transit and campus facilities, though older off-campus walk-up apartments frequently lack elevators.",
+      "program_accommodations_to_check": [
+        "Elevator-equipped student housing",
+        "Academic accommodations registration at TU Dresden or THI",
+        "Medication documentation for customs clearance"
+      ]
+    }
+  },
+  {
+    "country": "Italy",
+    "required_vaccines": [],
+    "recommended_vaccines": [
+      "Routine vaccinations (MMR, Tdap, Polio, Varicella, Influenza)",
+      "Hepatitis A",
+      "Hepatitis B"
+    ],
+    "restricted_or_banned_medications": [
+      {
+        "medication": "Narcotic & psychotropic medications (e.g., Adderall, Ritalin, opioids, benzodiazepines)",
+        "status": "restricted",
+        "notes": "Requires a home-country medical certificate or original prescription (typically up to 30 days / one pack) in original packaging."
+      },
+      {
+        "medication": "Medical cannabis / CBD products with THC",
+        "status": "restricted",
+        "notes": "Requires specific Italian Ministry of Health authorization."
+      }
+    ],
+    "ada_and_accessibility": {
+      "local_framework": "Law 104/1992 & EU Accessibility Directives",
+      "general_notes": "Rome's historic center has heavy cobblestones, steep hills, and older buildings without elevators; modern university campuses and main metro lines are more accessible.",
+      "program_accommodations_to_check": [
+        "Ground-floor or elevator-equipped housing",
+        "Accessible transit routing to Tor Vergata campus",
+        "Alternative exam formats through the host disability office"
+      ]
+    }
+  },
+  {
+    "country": "Poland",
+    "required_vaccines": [],
+    "recommended_vaccines": [
+      "Routine vaccinations (MMR, Tdap, Polio, Varicella, Influenza)",
+      "Hepatitis A",
+      "Hepatitis B",
+      "Tick-borne Encephalitis (for forested/rural stays)"
+    ],
+    "restricted_or_banned_medications": [
+      {
+        "medication": "Routine prescription medicines",
+        "status": "restricted",
+        "notes": "Poland's 'five-package rule' allows up to 5 packages for personal use in labeled packaging; carry a medical certificate in English."
+      },
+      {
+        "medication": "Narcotic & psychotropic drugs (e.g., Adderall, methylphenidate, opioids, benzodiazepines)",
+        "status": "restricted",
+        "notes": "Requires an official controlled-medicine authorization document (updated template effective July 2026; apply at least 15 days ahead) from the competent authority, covering up to 30 days."
+      },
+      {
+        "medication": "Cannabis & borderline THC/CBD products",
+        "status": "banned",
+        "notes": "Possession of narcotic/psychotropic substances outside strict statutory limits can trigger seizure and criminal proceedings."
+      }
+    ],
+    "ada_and_accessibility": {
+      "local_framework": "Act on Ensuring Accessibility for Persons with Special Needs",
+      "general_notes": "Gdansk's modern trams and newer university buildings offer good access, while historic Old Town areas feature cobblestones and steps.",
+      "program_accommodations_to_check": [
+        "Controlled-medicine authorization form (15+ days prior)",
+        "Step-free housing near Gdansk University of Technology",
+        "Extended exam time / assistive tech coordination"
+      ]
+    }
+  },
+  {
+    "country": "South Korea",
+    "required_vaccines": [],
+    "recommended_vaccines": [
+      "Routine vaccinations (MMR, Tdap, Polio, Varicella, Influenza)",
+      "Hepatitis A",
+      "Hepatitis B",
+      "Japanese Encephalitis (for extended or rural stays)"
+    ],
+    "restricted_or_banned_medications": [
+      {
+        "medication": "ADHD stimulants (Adderall, Ritalin, etc.), Benzodiazepines, Z-drugs, & Opioids",
+        "status": "restricted",
+        "notes": "Requires a formal MFDS (Ministry of Food and Drug Safety) bring-in permit—apply at least 10 business days before travel (up to a 90-day supply)."
+      },
+      {
+        "medication": "Cannabis & CBD products",
+        "status": "banned",
+        "notes": "Strictly prohibited; no traveler permit is available."
+      }
+    ],
+    "ada_and_accessibility": {
+      "local_framework": "Act on the Prohibition of Discrimination against Persons with Disabilities",
+      "general_notes": "Seoul subways and newer campus buildings are well-equipped with elevators and tactile paving, though hilly neighborhoods and campus terrain (especially around Ewha, Kookmin, and Jukjeon) can be steep.",
+      "program_accommodations_to_check": [
+        "MFDS narcotics bring-in permit (10+ business days prior)",
+        "Accessible campus shuttle or dorm proximity on hilly campuses",
+        "Disability support registration for exams and note-taking"
+      ]
+    }
+  },
+  {
+    "country": "Spain",
+    "required_vaccines": [],
+    "recommended_vaccines": [
+      "Routine vaccinations (MMR, Tdap, Polio, Varicella, Influenza)",
+      "Hepatitis A",
+      "Hepatitis B"
+    ],
+    "restricted_or_banned_medications": [
+      {
+        "medication": "ADHD stimulants, Benzodiazepines, Z-drugs, Opioids, & Cannabis/CBD",
+        "status": "restricted",
+        "notes": "Requires an AEMPS travel permit (apply 10+ days before travel; up to 3 months) plus original packaging and a signed physician's letter/prescription."
+      }
+    ],
+    "ada_and_accessibility": {
+      "local_framework": "General Law on the Rights of Persons with Disabilities",
+      "general_notes": "San Sebastian offers strong municipal transit accessibility and promenades, though older residential buildings may lack elevators and some streets are sloped.",
+      "program_accommodations_to_check": [
+        "AEMPS medication permit (if carrying controlled prescriptions)",
+        "Elevator access in student housing",
+        "Extended exam time / quiet room at Tecnun"
+      ]
+    }
+  },
+  {
+    "country": "Mexico",
+    "required_vaccines": [],
+    "recommended_vaccines": [
+      "Routine vaccinations (MMR, Tdap, Polio, Varicella, Influenza)",
+      "Hepatitis A",
+      "Hepatitis B",
+      "Typhoid"
+    ],
+    "restricted_or_banned_medications": [
+      {
+        "medication": "All prescription & controlled medications (e.g., Adderall, clonazepam, opioids)",
+        "status": "restricted",
+        "notes": "Must be carried in hand luggage in original boxes inside transparent bags, with a prescription or doctor's letter translated into Spanish. Declare personal medicine on arrival; U.S. re-entry limits controlled drugs to 50 units combined."
+      },
+      {
+        "medication": "Cannabis & CBD products",
+        "status": "banned",
+        "notes": "Prohibited to carry across international borders."
+      }
+    ],
+    "ada_and_accessibility": {
+      "local_framework": "General Law for the Inclusion of Persons with Disabilities",
+      "general_notes": "Modern university campuses like CETYS in Ensenada and major hotels are generally accessible, though city sidewalks and older buildings often lack ramps or curb cuts.",
+      "program_accommodations_to_check": [
+        "Spanish-translated prescription/doctor's letter",
+        "Accessible ground transportation in Ensenada",
+        "Campus disability office coordination"
+      ]
+    }
+  }
+]

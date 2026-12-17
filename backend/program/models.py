@@ -30,6 +30,14 @@ class StudyAbroadProgram(models.Model):
         related_name='budget_cost',
     )
 
+    medical_info = models.ForeignKey(
+        "medical.CountryMedicalInfo",  
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="countryMedical",
+    )
+
     #any extra information would be add here and be put here so descirption basically
     description = models.TextField()
 

@@ -1,0 +1,91 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/medicalPlanner.css' %}">
+{% endblock %}
+
+{% block title %}Primary Program Medical{% endblock %}
+
+{% block content %}
+
+<div class="layout-panel">
+    <div id="container">
+        {% if favorite_program %}
+            <h1>{{ favorite_program }}</h1>
+            <h2>Required Vaccines</h2>
+            {% if medical_info.required_vaccines %}
+                <ul>
+                    {% for vaccine in medical_info.required_vaccines %}
+                        <li>{{ vaccine }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No required vaccines listed.</p>
+            {% endif %}
+
+            <h2>Recommended Vaccines</h2>
+            {% if medical_info.recommended_vaccines %}
+                <ul>
+                    {% for vaccine in medical_info.recommended_vaccines %}
+                        <li>{{ vaccine }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No recommended vaccines listed.</p>
+            {% endif %}
+
+            <h2>Restricted or Banned Medications</h2>
+            {% if medical_info.restricted_or_banned_medications %}
+                <ul>
+                    {% for item in medical_info.restricted_or_banned_medications %}
+                        <li>
+                            <strong>{{ item.medication }}</strong>
+                            {% if item.status %}
+                                <span>({{ item.status }})</span>
+                            {% endif %}
+                            {% if item.notes %}
+                                <p>{{ item.notes }}</p>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No restricted or banned medications listed.</p>
+            {% endif %}
+
+            <h2>ADA and Accessibility</h2>
+            {% if medical_info.ada_and_accessibility %}
+                {% with ada=medical_info.ada_and_accessibility %}
+                    {% if ada.local_framework %}
+                        <p><strong>Local Framework:</strong> {{ ada.local_framework }}</p>
+                    {% endif %}
+
+                    {% if ada.general_notes %}
+                        <p><strong>General Notes:</strong> {{ ada.general_notes }}</p>
+                    {% endif %}
+
+                    {% if ada.program_accommodations_to_check %}
+                        <h3>Program Accommodations to Check</h3>
+                        {% if ada.program_accommodations_to_check|length > 0 and ada.program_accommodations_to_check.0 %}
+                            <ul>
+                                {% for accommodation in ada.program_accommodations_to_check %}
+                                    <li>{{ accommodation }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p>{{ ada.program_accommodations_to_check }}</p>
+                        {% endif %}
+                    {% endif %}
+                {% endwith %}
+            {% else %}
+                <p>No ADA and accessibility info listed.</p>
+            {% endif %}
+        {% else %}
+            <h1>Please Select A Program</h1>
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

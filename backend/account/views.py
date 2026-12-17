@@ -1,5 +1,5 @@
 from django.http import Http404
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, authenticate, login
 from rest_framework import generics, status
 from .serializers import UserSerializer, StudentProfileSerializer
 from rest_framework.permissions import IsAuthenticated, AllowAny
@@ -11,8 +11,29 @@ from rest_framework.views import APIView
 from django.shortcuts import get_object_or_404
 from program.models import StudyAbroadProgram
 from program.serializers import ProgramSerializer
+from rest_framework_simplejwt.tokens import RefreshToken
 
 User = get_user_model()
+
+
+class TokenAndSessionLoginView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        email = request.data.get("email")
+        password = request.data.get("password")
+
+        user = authenticate(request, email=email, password=password)
+        if not user:
+            return Response({"detail": "Invalid credentials"}, status=401)
+
+        login(request, user)
+
+        refresh = RefreshToken.for_user(user)
+        return Response({
+            "access": str(refresh.access_token),
+            "refresh": str(refresh),
+        })
 
 class UserRegisterView(generics.CreateAPIView):
     serializer_class = UserSerializer
