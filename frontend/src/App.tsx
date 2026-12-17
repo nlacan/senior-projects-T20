@@ -21,7 +21,6 @@ import ScholarshipMatcher from './pages/ScholarshipMatcher'
 import BudgetCalculator from './pages/BudgetCalculator'
 import DiscussionBoard from './pages/DiscussionBoard'
 import ExportSummary from './pages/ExportPDF'
-import MedicalPlanner from './pages/MedicalPlanner'
 
 export default function App() {
   return (
@@ -40,7 +39,6 @@ export default function App() {
         <Route path="/programs" element={<ProgramsList />} />
         <Route path="/visa-planner" element={<VisaPlanner />} />
         <Route path="/book-appointment" element={<BookAppointment />} />
-        <Route path="/medical-planner" element={<MedicalPlanner />} />
         <Route path="/packing-list" element={<PackingList />} />
         <Route path="/scholarship-matcher" element={<ScholarshipMatcher />} />
         <Route path="/budget-calculator" element={<BudgetCalculator />} />
