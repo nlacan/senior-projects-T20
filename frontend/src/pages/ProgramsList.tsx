@@ -50,11 +50,11 @@ export default function ProgramsList() {
     const [countryInput, setCountryInput] = useState<string>('')
     const [maxCostInput, setMaxCostInput] = useState<string>('')
     const [semesterChoice, setsemesterChoice] = useState<string>('')
-    // const [institution, setMaxCostInput] = useState<string>('')
+    const [institution, setInstitution] = useState<string>('')
     const [appliedCountry, setAppliedCountry] = useState<string>('')
     const [appliedMaxCost, setAppliedMaxCost] = useState<string>('')
     const [appliedTerm, setAppliedTerm] = useState<string>('')
-    // const [appliedTitle, setAppliedTitle] = useState<string>('')
+    const [appliedTitle, setAppliedTitle] = useState<string>('')
     const [isSelecting, setIsSelecting] = useState<boolean>(false)
 
     useEffect(() => {
@@ -106,10 +106,11 @@ export default function ProgramsList() {
 
     const filteredPrograms = remainingPrograms.filter((program) => {
         const countryMatch = !appliedCountry || program.host_country.toLowerCase().includes(appliedCountry.toLowerCase())
+        const titleMatch = !appliedTitle || program.title.toLowerCase().includes(appliedTitle.toLowerCase())
         const cost = program.tuition_cost ? Number(program.tuition_cost) : 0
         const costMatch = !appliedMaxCost || cost <= Number(appliedMaxCost)
         const semesterMatch = !appliedTerm || program.term.includes(appliedTerm)
-        return countryMatch && costMatch && semesterMatch
+        return countryMatch && costMatch && semesterMatch && titleMatch
     })
 
     const uniqueCountries = Array.from(
@@ -189,10 +190,10 @@ export default function ProgramsList() {
                                 ))}
                             </select>
                         </div>
-                        {/* <div className="filter-field">
+                        <div className="filter-field">
                             <label>University</label>
-                            <input type="text" placeholder="e.g. Japan" value={title} onChange={(e) => setCountryInput(e.target.value)} />
-                        </div> */}
+                            <input type="text" placeholder="e.g. Japan" value={institution} onChange={(e) => setInstitution(e.target.value)} />
+                        </div>
                         <div className="filter-field">
                             <label>Semester</label>
                             <select value={semesterChoice} onChange={(e) => setsemesterChoice(e.target.value)}>
@@ -207,8 +208,8 @@ export default function ProgramsList() {
                             <input type="number" placeholder="e.g. 12000" value={maxCostInput} onChange={(e) => setMaxCostInput(e.target.value)} />
                         </div>
                         <div className="filter-actions">
-                            <button onClick={() => { setAppliedCountry(countryInput); setAppliedMaxCost(maxCostInput); setAppliedTerm(semesterChoice) }}>Apply Filters</button>
-                            <button onClick={() => { setCountryInput(''); setMaxCostInput(''); setAppliedCountry(''); setAppliedMaxCost(''); setAppliedTerm('') }} className="filter-clear">Clear</button>
+                            <button onClick={() => { setAppliedCountry(countryInput); setAppliedMaxCost(maxCostInput); setAppliedTerm(semesterChoice); setAppliedTitle(institution) }}>Apply Filters</button>
+                            <button onClick={() => { setCountryInput(''); setMaxCostInput(''); setAppliedCountry(''); setAppliedMaxCost(''); setAppliedTerm(''); setAppliedTitle('') }} className="filter-clear">Clear</button>
                         </div>
                     </div>
                 )}
