@@ -63,6 +63,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
         // make the request to the backend with the given path, including auth token if it exists, and the options passed in (method, body, etc.)
         res = await fetch(`${API}${path}`, {
             ...options,
+            credentials: "include",
             headers: {
             'Content-Type': 'application/json',
             ...(token ? { Authorization: `${AUTH_SCHEME} ${token}` } : {}),   // add the auth header 'Bearer' if the token exists

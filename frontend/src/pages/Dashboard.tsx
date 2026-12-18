@@ -62,6 +62,8 @@ export default function Dashboard() {
                         <div className="dashboard-grid-area">
                             <div className="dashboard-grid">
                                 <button className="dashboard-card" onClick={() => navigate('/programs')}>Programs</button>
+                                <button className="dashboard-card" onClick={() => window.location.assign("http://127.0.0.1:8000/programs/compare-page")}>Compare Programs</button>
+                                <button className="dashboard-card" onClick={() => window.location.assign("http://127.0.0.1:8000/medical/planner")}>Medical Planner</button>
                                 <button className="dashboard-card" onClick={() => navigate('/visa-planner')}>Visa Planner</button>
                                 <button className="dashboard-card" onClick={() => navigate('/budget-calculator')}>Budget Calculator</button>
                                 <button className="dashboard-card" onClick={() => navigate('/book-appointment')}>Book Advisor Appointment</button>

@@ -57,14 +57,13 @@
     </main>
 
        <!-- Shared back navigation -->
+        <!--TEMP REPLACE WHEN WE SWTICH TO TEMPLATES-->
     {% block navigation %}
-        {% if back_url %}
-            <div class="layout-navigation">
-                <a href="{{ back_url }}" class="back-button">
-                    ← {{ back_label|default:"Back" }}
-                </a>
-            </div>
-        {% endif %}
+        <div class="layout-navigation">
+            <a href="http://127.0.0.1:5173/dashboard" class="back-button">
+                ← Dashboard
+            </a>
+        </div>
     {% endblock %}
 
     {% block extra_js %}
