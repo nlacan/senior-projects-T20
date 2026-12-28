@@ -1,89 +1,195 @@
-.book-appointment-page {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
+.appointment-page {
+    max-width: 980px;
+    margin: 0 auto 4rem;
+    text-align: center;
     color:#1f3b4d;
-    background-color: #a9d6f5;
+    background-color: transparent;
     box-sizing: border-box;
-    padding:0;
-    
-    /* add cloud background image */
-    background-color: #a9d6f5;
-    background-image: url('./clouds-bg.svg');
-    background-size: cover;
-    background-position: center top;
-    background-repeat: no-repeat;
+    padding:0 1.25rem;
 }
 
-/* Top Bar */
-.book-appointment-top-bar {
-    background-color: #3d6d87;
-    color: white;
-    padding: 0.85rem 1.5rem;
+.appointment-page .page-title {
+    margin: 0 0 1.5rem;
+}
+
+.booking-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.calendar-card,
+.slots-card {
+    background-color: var(--panel-blue);
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.calendar-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 1.1rem;
-    font-weight: 600;
-    flex-shrink: 0;
 }
 
-.header-back-btn {
-    display: inline-block;
-    padding: 10px 15px;
-    background-color: #f5d976;
-    color: #000000;
-    border-radius: 8px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
-    transition: background-color 0.2s ease;
+.month-nav {
+    color: #ffffff;
     text-decoration: none;
+    font-weight: 700;
+    padding: 0.15rem 0.65rem;
+    border-radius: 6px;
+}
+
+.month-nav:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.calendar-body {
+    padding: 1.1rem;
+}
+
+.weekdays-row,
+.days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.4rem;
+}
+
+.weekdays-row {
+    font-weight: 700;
+    margin-bottom: 0.5rem;
     font-size: 0.9rem;
-    font-weight: 500;
 }
 
-.header-back-btn:hover {
-    background-color: #d3b239;
-    text-decoration: underline;
-}
-
-.book-appointment-header {
-    color:#1f3b4d;
-    font-size: 2rem;
-    margin-bottom: 45px;
-}
-
-.book-appointment-description {
-    max-width: 600px;
-    margin: 3rem auto 1.5rem;
-    padding: 0 1rem;
-    text-align: center;
-    font-size: 1.1rem;
-    color: #1f3b4d;
-    line-height: 1.5;
-}
-
-.book-appointment-button {
-    align-self: center;
-    display: inline-block;
-    padding: 14px 28px;
-    background-color: #f5d976;
-    color: #000000;
-    border: 2px solid #3d6d87;
-    font-size: 1.1rem;
-    font-weight: 600;
+.calendar-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #ffffff;
+    border: 1.5px solid var(--primary-blue);
+    border-radius: 6px;
     text-decoration: none;
+    color: var(--text-color);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.calendar-day:hover:not(.outside-month) {
+    background-color: #eaf5fd;
+}
+
+.calendar-day.selected {
+    background-color: var(--button-yellow);
+    border-width: 2px;
+}
+
+.calendar-day.outside-month {
+    background-color: rgba(255, 255, 255, 0.4);
+    border-color: rgba(61, 109, 135, 0.35);
+    color: #7c93a6;
+}
+
+/* Right Card: Staff Filter & Time Slots */
+.slots-body {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.selected-date-banner {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--text-color);
+}
+
+.staff-filter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.staff-filter-label {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.staff-select-wrapper {
+    flex: 1;
+    max-width: 65%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.staff-select {
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    border: 1.5px solid var(--primary-blue);
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: var(--text-color);
+    font-size: 0.95rem;
+}
+
+/* Time Slots Grid */
+.time-slots-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin-bottom: 1.25rem;
+}
+
+.time-slot-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: #ffffff;
+    border: 1.5px solid var(--primary-blue);
     border-radius: 8px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
-    transition: background-color 0.2s ease;
+    padding: 0.6rem 0.75rem;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.92rem;
 }
 
-.book-appointment-button:hover {
-    background-color: #d3b239;
-    text-decoration: underline;
+.time-slot-option:has(input:checked) {
+    background-color: var(--button-yellow);
+    border-width: 2px;
 }
 
-.back-link {
-    margin-top: 24px;
-    color: #0066cc;
-    text-decoration: underline;
+.time-slot-option input[type="radio"] {
+    accent-color: var(--primary-blue);
+    margin: 0;
+}
+
+.book-appointment-submit {
+    width: 100%;
+    padding: 0.7rem 1.5rem;
+    background-color: var(--button-yellow);
+    color: var(--text-color);
+    border: 2px solid var(--primary-blue);
+    border-radius: 999px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.book-appointment-submit:hover {
+    background-color: #e6c656;
+}
+
+.empty-note {
+    grid-column: 1 / -1;
+    color: #5a7184;
+    font-style: italic;
+}
+
+@media (max-width: 780px) {
+    .booking-layout {
+        grid-template-columns: 1fr;
+    }
 }
