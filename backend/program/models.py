@@ -16,6 +16,9 @@ class StudyAbroadProgram(models.Model):
     university_name = models.CharField(max_length=200, blank=True, default="")
     term = models.CharField(max_length=50)
 
+    # Stat date of the program
+    start_date = models.DateField(null=True, blank=True)
+
     #cost of the program
     tuition_cost = models.DecimalField(
         max_digits=10, decimal_places=2, null=True, blank=True

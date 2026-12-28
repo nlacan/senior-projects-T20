@@ -124,7 +124,6 @@ def logout_view(request):
     return redirect("dashboard")
 
 @login_required(login_url="login")
-@login_required(login_url="login")
 def create_profile_view(request):
     profile, _ = StudentProfile.objects.get_or_create(user=request.user)
     field_names = {f.name for f in StudentProfile._meta.fields}
@@ -217,23 +216,36 @@ def create_profile_view(request):
 
     return render(request, "account/create_profile.html", values)
 
-
+# View for the User's dashboard
 @login_required(login_url="login")
 def dashboard_view(request):
-    profile = getattr(request.user, "studentprofile", None)
-    favorite_program = getattr(profile, "favorite_program", None) if profile else None
+    profile, _ = StudentProfile.objects.get_or_create(user=request.user)
+    favorite_program = profile.favorite_program
 
-    first_name = (
-        getattr(profile, "first_name", None)
-        or getattr(request.user, "first_name", None)
-        or "User"
+    first_name = request.user.first_name or "User"
+
+    today = timezone.localdate()
+    days_until_study_abroad = None
+    if favorite_program and getattr(favorite_program, "start_date", None):
+        delta = (favorite_program.start_date - today).days
+        days_until_study_abroad = max(delta, 0)
+
+    next_appt = (
+        AdvisorAppointment.objects.filter(student=request.user, date__gte=today)
+        .order_by("date", "time_slot")
+        .first()
+    )
+    upcoming_meetings = (
+        f"{next_appt.date.strftime('%b %d, %Y')} at {next_appt.time_slot} ({next_appt.staff_name})"
+        if next_appt
+        else "None scheduled"
     )
 
     context = {
         "first_name": first_name,
         "favorite_program": favorite_program,
-        "days_until_study_abroad": 0,
-        "upcoming_meetings": "None scheduled",
+        "days_until_study_abroad": days_until_study_abroad,
+        "upcoming_meetings": upcoming_meetings,
         "incomplete_sections": DEFAULT_INCOMPLETE_SECTIONS,
     }
     return render(request, "account/dashboard.html", context)

@@ -18,13 +18,16 @@
     flex-shrink: 0;
     box-sizing: border-box;
 }
+
 .header-spacer {
     width: 70px;
 }
+
 .header-title {
     flex: 1;
     text-align: center;
 }
+
 .logout-button {
     background-color: #f5d976;
     color: #1f3b4d;
@@ -167,4 +170,18 @@
     font-weight: 700;
     padding: 0.75rem 0 1rem;
     color: #1f3b4d;
+}
+
+.countdown-number {
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: #1f3b4d;
+    margin: 0.35rem 0 0.15rem;
+    line-height: 1.1;
+}
+
+.countdown-subtext {
+    font-size: 0.85rem;
+    color: #4b6577;
+    margin: 0;
 }

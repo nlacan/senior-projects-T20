@@ -45,7 +45,16 @@
             <div class="dashboard-stack">
                 <div class="dashboard-box">
                     <div class="box-header-bar">Days Until Your Study Abroad</div>
-                    <div class="counter-number">{{ days_until_study_abroad }}</div>
+                    {% if days_until_study_abroad != None %}
+                        <p class="countdown-number">{{ days_until_study_abroad }}</p>
+                        <p class="countdown-subtext">Departure: {{ favorite_program.start_date|date:"F j, Y" }}</p>
+                    {% elif favorite_program %}
+                        <p class="countdown-number">TBD</p>
+                        <p class="countdown-subtext">Start date not set yet</p>
+                    {% else %}
+                        <p class="countdown-number">--</p>
+                        <p class="countdown-subtext">Select a program to start countdown</p>
+                    {% endif %}
                 </div>
 
                 <div class="dashboard-box">

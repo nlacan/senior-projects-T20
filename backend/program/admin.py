@@ -1,11 +1,10 @@
 from django.contrib import admin
 from .models import StudyAbroadProgram, Scholarship, ScholarshipStatus, BudgetItem
 
-
 @admin.register(StudyAbroadProgram)
 class StudyAbroadProgramAdmin(admin.ModelAdmin):
-    list_display = ('title', 'host_country', 'host_city', 'university_name', 'term', 'tuition_cost')
-    search_fields = ('title', 'host_country', 'host_city', 'university_name')
+    list_display = ('title', 'host_country', 'host_city', 'university_name', 'term', 'tuition_cost', 'start_date')
+    search_fields = ('title', 'host_country', 'host_city', 'university_name', 'start_date')
     list_filter = ('host_country', 'term')
     ordering = ('title',)
 
@@ -20,13 +19,11 @@ class ScholarshipAdmin(admin.ModelAdmin):
     def has_link(self, obj):
         return bool(obj.link)
 
-
 @admin.register(ScholarshipStatus)
 class ScholarshipStatusAdmin(admin.ModelAdmin):
     list_display = ('student', 'scholarship', 'status', 'updated_at')
     list_filter = ('status',)
     search_fields = ('student__email', 'scholarship__name')
-
 
 @admin.register(BudgetItem)
 class BudgetItemAdmin(admin.ModelAdmin):
