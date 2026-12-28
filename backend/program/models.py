@@ -135,3 +135,33 @@ class CountryCost(models.Model):
 
     def __str__(self):
         return f"{self.country} (${self.monthly_estimate_usd}/mo)"
+
+class PackingItem(models.Model):
+    CATEGORY_CHOICES = [
+        ("Documents", "Documents"),
+        ("Clothing", "Clothing"),
+        ("Toiletries", "Toiletries"),
+        ("Electronics", "Electronics"),
+        ("Miscellaneous", "Miscellaneous"),
+        ("Personal Items", "Personal Items"),
+    ]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="packing_items",
+    )
+    program = models.ForeignKey(
+        "StudyAbroadProgram",
+        on_delete=models.CASCADE,
+        related_name="packing_items",
+    )
+    category = models.CharField(max_length=50, choices=CATEGORY_CHOICES)
+    name = models.CharField(max_length=150)
+    checked = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["id"]
+
+    def __str__(self):
+        return f"{self.name} ({self.category})"

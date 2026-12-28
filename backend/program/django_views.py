@@ -5,7 +5,8 @@ from django.contrib.auth.decorators import login_required
 from django.urls import reverse
 
 from account.models import StudentProfile
-from .models import StudyAbroadProgram
+from .models import StudyAbroadProgram, PackingItem
+from .utili import fetch_weather
 
 def _get_wishlist_qs(profile):
     if profile and hasattr(profile, "wishlist_programs"):
@@ -160,5 +161,158 @@ def compare_programs_page(request):
             "first_program": first_program,
             "second_program": second_program,
             "error_message": error_message,
+        },
+    )
+
+# Packing List Views
+PACKING_CATEGORIES = [
+    "Documents",
+    "Clothing",
+    "Toiletries",
+    "Electronics",
+    "Miscellaneous",
+    "Personal Items",
+]
+
+INITIAL_SECTIONS = {
+    "Documents": ["Passport/Visa", "Travel Insurance", "Flight Tickets", "Student ID", "Emergency Cash Funds"],
+    "Toiletries": ["Toothbrush", "Toothpaste", "Shampoo"],
+    "Electronics": ["Phone", "Laptop", "Charger"],
+    "Miscellaneous": ["Medication", "Travel Bag"],
+    "Personal Items": ["Camera", "Notebook"],
+}
+
+
+def _get_climate_and_clothing(weather, fallback_term=""):
+    if weather and weather.get("temperature") is not None:
+        temp = round(float(weather["temperature"]))
+        unit = weather.get("unit") or "F"
+        humidity = weather.get("humidity")
+
+        if unit == "C":
+            temp_in_f = (temp * 9) / 5 + 32
+            alt_temp = f"{round(temp_in_f)}°F"
+        else:
+            temp_in_f = temp
+            alt_temp = f"{round(((temp - 32) * 5) / 9)}°C"
+
+        temp_text = f"{temp}°{unit} / {alt_temp}"
+
+        if temp_in_f < 50:
+            return temp_text, "winter", [
+                "Heavy Winter Coat",
+                "Thermal Sweaters",
+                "Gloves & Scarf",
+                "Warm Boots",
+            ]
+
+        if temp_in_f >= 77:
+            return temp_text, "summer", [
+                "Lightweight T-shirts",
+                "Shorts",
+                "Sunglasses & Sun Hat",
+                "Breathable Sneakers / Sandals",
+            ]
+
+        if temp_in_f < 65:
+            items = ["Light Jacket / Cardigan", "Long-Sleeve Shirts", "Jeans / Trousers"]
+            if humidity is not None and float(humidity) > 70:
+                items.append("Compact Umbrella")
+            return temp_text, "fall", items
+
+        items = ["Light Windbreaker", "T-shirts & Layering Tops", "Comfortable Walking Shoes"]
+        if humidity is not None and float(humidity) > 70:
+            items.append("Compact Umbrella")
+        return temp_text, "spring", items
+
+    term_lower = (fallback_term or "").lower()
+    if "winter" in term_lower:
+        return "45°F / 7°C", "winter", ["Heavy Winter Coat", "Thermal Sweaters", "Gloves & Scarf", "Warm Boots"]
+    if "summer" in term_lower:
+        return "84°F / 29°C", "summer", ["Lightweight T-shirts", "Shorts", "Sunglasses & Sun Hat", "Breathable Sneakers / Sandals"]
+    if "fall" in term_lower:
+        return "64°F / 18°C", "fall", ["Light Jacket / Cardigan", "Long-Sleeve Shirts", "Jeans / Trousers", "Compact Umbrella"]
+    if "spring" in term_lower:
+        return "63°F / 17°C", "spring", ["Light Windbreaker", "T-shirts & Layering Tops", "Comfortable Walking Shoes"]
+
+    return "--", "default", ["T-shirts", "Pants", "Shoes"]
+
+
+def _seed_defaults(user, program, clothing_items):
+    rows = []
+    for category in PACKING_CATEGORIES:
+        names = clothing_items if category == "Clothing" else INITIAL_SECTIONS.get(category, [])
+        for name in names:
+            rows.append(
+                PackingItem(user=user, program=program, category=category, name=name, checked=False)
+            )
+    PackingItem.objects.bulk_create(rows)
+
+@login_required(login_url="login")
+def packing_list_view(request):
+    profile, _ = StudentProfile.objects.get_or_create(user=request.user)
+    program = profile.favorite_program
+
+    if not program:
+        messages.info(request, "Please select a program first to view your packing list.")
+        return redirect("programList")
+
+    lookup_location = f"{program.host_city}, {program.host_country}"
+    weather = fetch_weather(lookup_location) or {}
+    temp_text, season, clothing_items = _get_climate_and_clothing(weather, program.term)
+
+    if not PackingItem.objects.filter(user=request.user, program=program).exists():
+        _seed_defaults(request.user, program, clothing_items)
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+
+        if action == "add":
+            trimmed = request.POST.get("item_name", "").strip()
+            category = request.POST.get("category", "Documents")
+            if trimmed and category in PACKING_CATEGORIES:
+                PackingItem.objects.create(
+                    user=request.user,
+                    program=program,
+                    category=category,
+                    name=trimmed,
+                )
+
+        elif action == "toggle":
+            item = get_object_or_404(
+                PackingItem, pk=request.POST.get("item_id"), user=request.user, program=program
+            )
+            item.checked = not item.checked
+            item.save(update_fields=["checked"])
+
+        elif action == "remove":
+            PackingItem.objects.filter(
+                pk=request.POST.get("item_id"), user=request.user, program=program
+            ).delete()
+
+        elif action == "reset":
+            PackingItem.objects.filter(user=request.user, program=program).delete()
+            _seed_defaults(request.user, program, clothing_items)
+
+        return redirect("packingList")
+
+    all_items = PackingItem.objects.filter(user=request.user, program=program)
+    sections = [
+        {
+            "title": cat,
+            "items": [item for item in all_items if item.category == cat],
+        }
+        for cat in PACKING_CATEGORIES
+    ]
+
+    return render(
+        request,
+        "program/packing_list.html",
+        {
+            "program": program,
+            "temp_text": temp_text,
+            "season": season,
+            "sections": sections,
+            "categories": PACKING_CATEGORIES,
         },
     )

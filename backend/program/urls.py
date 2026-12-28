@@ -12,6 +12,9 @@ urlpatterns = [
 
     # Django login for program comparison
     path('compare-login/', LoginView.as_view(template_name='program/login.html', next_page='programComparePage'), name='programCompareLogin'),
+
+    # Django page to route to packing list
+    path("packing-list/", django_views.packing_list_view, name="packingList"),
 ]
 
 
