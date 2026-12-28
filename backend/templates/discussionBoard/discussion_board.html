@@ -1,0 +1,106 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Discussion Board{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/DiscussionBoard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="discussion-page">
+    <h2 class="page-title">Discussion Board</h2>
+
+    <!-- Compose Box -->
+    <div class="section-box compose-box">
+        <div class="section-header-bar">+ Post</div>
+        <form method="POST" class="compose-row" style="flex-direction: column;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_post">
+
+            <select name="program" required>
+                {% for prog in programs %}
+                    <option value="{{ prog.id }}">{{ prog.title }}</option>
+                {% endfor %}
+            </select>
+
+            <input
+                type="text"
+                name="title"
+                placeholder="Post title..."
+                required
+            >
+
+            <div class="compose-row">
+                <input
+                    type="text"
+                    name="body"
+                    placeholder="Share something with other students..."
+                    required
+                >
+                <button type="submit" class="post-button">Post</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Posts Feed -->
+    <div class="section-box posts-box">
+        <div class="section-header-bar">Recent Posts</div>
+
+        {% if not posts %}
+            <p>No posts yet. Start the conversation!</p>
+        {% else %}
+            <div class="posts-list">
+                {% for post in posts %}
+                    <div class="post-card">
+                        <div class="post-author">{{ post.author.email }}</div>
+
+                        <div class="post-tags">
+                            <span class="post-tag" style="background-color: #3d6d87;">
+                                #{{ post.program.title|default:"General" }}
+                            </span>
+                        </div>
+
+                        <strong>{{ post.title }}</strong>
+                        <p class="post-text">{{ post.body }}</p>
+
+                        <!-- Upvote Form -->
+                        <form method="POST" style="margin: 0;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="upvote">
+                            <input type="hidden" name="post_id" value="{{ post.id }}">
+                            <button
+                                type="submit"
+                                class="post-button"
+                                style="margin-top: 0.5rem; padding: 0.3rem 0.8rem; font-size: 0.8rem;"
+                            >
+                                {% if post.has_upvoted %}▲ Upvoted{% else %}△ Upvote{% endif %} ({{ post.total_upvotes }})
+                            </button>
+                        </form>
+
+                        <!-- Comments & Replies -->
+                        <div class="comments-section">
+                            {% for comment in post.comment_tree %}
+                                {% include "discussionBoard/_comment.html" with comment=comment post=post reply_to=reply_to depth=0 %}
+                            {% endfor %}
+
+                            <form method="POST" class="compose-row comment-compose">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="comment">
+                                <input type="hidden" name="post_id" value="{{ post.id }}">
+                                <input
+                                    type="text"
+                                    name="body"
+                                    placeholder="Write a comment..."
+                                    required
+                                >
+                                <button type="submit" class="post-button">Comment</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
