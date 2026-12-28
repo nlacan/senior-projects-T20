@@ -7,6 +7,11 @@ from django.urls import NoReverseMatch, reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from decimal import Decimal, InvalidOperation
 from django.utils.dateparse import parse_date
+from django.db.models import Q
+from django.utils import timezone
+
+from advisor.models import AdvisorAppointment
+from program.models import BudgetItem, PackingItem, ScholarshipStatus, StudyAbroadProgram
 from .models import StudentProfile
 
 User = get_user_model()
@@ -22,6 +27,16 @@ DEFAULT_INCOMPLETE_SECTIONS =[
     "Health Insurance Form",
     "Packing Checklist",
 ]
+
+PACKING_CATEGORIES = [
+    "Documents",
+    "Clothing",
+    "Toiletries",
+    "Electronics",
+    "Miscellaneous",
+    "Personal Items",
+]
+
 
 def home_view(request):
     if request.user.is_authenticated:
@@ -222,3 +237,89 @@ def dashboard_view(request):
         "incomplete_sections": DEFAULT_INCOMPLETE_SECTIONS,
     }
     return render(request, "account/dashboard.html", context)
+
+@login_required(login_url="login")
+def export_summary_view(request):
+    profile, _ = StudentProfile.objects.get_or_create(user=request.user)
+    selected_program = profile.favorite_program
+
+    prefs = profile.preferences if isinstance(getattr(profile, "preferences", None), dict) else {}
+    dob_val = getattr(profile, "dob", None) or prefs.get("dob") or "Not provided"
+    major_val = getattr(profile, "major", None) or "Not provided"
+    gpa_val = getattr(profile, "gpa", None)
+    if gpa_val is None:
+        gpa_val = prefs.get("gpa")
+    home_country_val = getattr(profile, "home_country", None) or prefs.get("home_country") or "Not provided"
+
+    wishlisted_programs = []
+    if hasattr(profile, "wishlist_programs"):
+        qs = profile.wishlist_programs.all()
+        if selected_program:
+            qs = qs.exclude(pk=selected_program.pk)
+        wishlisted_programs = list(qs)
+
+    budget_items = []
+    budget_total = Decimal("0")
+    tracked_scholarships = []
+    received_total = Decimal("0")
+    out_of_pocket = Decimal("0")
+
+    if selected_program:
+        budget_items = list(BudgetItem.objects.filter(program=selected_program))
+        budget_total = sum((Decimal(item.amount) for item in budget_items), Decimal("0"))
+
+        tracked_scholarships = list(
+            ScholarshipStatus.objects.filter(student=request.user)
+            .filter(Q(scholarship__program=selected_program) | Q(scholarship__program__isnull=True))
+            .select_related("scholarship")
+            .order_by("-scholarship__amount", "scholarship__name")
+        )
+
+        received_total = sum(
+            (
+                Decimal(entry.scholarship.amount)
+                for entry in tracked_scholarships
+                if entry.status == ScholarshipStatus.Status.RECEIVED
+            ),
+            Decimal("0"),
+        )
+        out_of_pocket = max(budget_total - received_total, Decimal("0"))
+
+    packing_sections = []
+    total_packing_items = 0
+    packed_items_count = 0
+
+    if selected_program:
+        all_packing = list(PackingItem.objects.filter(user=request.user, program=selected_program))
+        total_packing_items = len(all_packing)
+        packed_items_count = sum(1 for item in all_packing if item.checked)
+
+        for cat in PACKING_CATEGORIES:
+            cat_items = [item for item in all_packing if item.category == cat]
+            if cat_items:
+                packing_sections.append({"title": cat, "items": cat_items})
+
+    appointments = list(
+        AdvisorAppointment.objects.filter(student=request.user).order_by("date", "time_slot")
+    )
+
+    context = {
+        "profile": profile,
+        "dob_val": dob_val,
+        "major_val": major_val,
+        "gpa_val": gpa_val if gpa_val is not None else "Not provided",
+        "home_country_val": home_country_val,
+        "selected_program": selected_program,
+        "wishlisted_programs": wishlisted_programs,
+        "budget_items": budget_items,
+        "budget_total": budget_total,
+        "tracked_scholarships": tracked_scholarships,
+        "received_total": received_total,
+        "out_of_pocket": out_of_pocket,
+        "packing_sections": packing_sections,
+        "total_packing_items": total_packing_items,
+        "packed_items_count": packed_items_count,
+        "appointments": appointments,
+        "generated_date": timezone.localdate(),
+    }
+    return render(request, "account/export_pdf.html", context)

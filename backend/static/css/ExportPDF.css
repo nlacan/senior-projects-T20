@@ -413,12 +413,10 @@
     gap: 0.5rem;
 }
 
-/* Responsive adjustments */
-@media (max-width: 768px) {
+/* Responsive adjustments (screen only so print keeps desktop grids) */
+@media screen and (max-width: 768px) {
     .summary-sheet {
         padding: 1.5rem;
-        margin: 1rem;
-        width: auto;
     }
 
     .info-grid,
@@ -439,23 +437,77 @@
 }
 
 /* Clean Print / PDF Styling */
+@page {
+    size: letter portrait;
+    margin: 0.35in;
+}
+
 @media print {
-    .no-print {
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    /* Hide top bar, "Hello, Ada", and floating "← Dashboard" button */
+    header,
+    nav,
+    .no-print,
+    .layout-header,
+    .header-title,
+    .header-actions,
+    .layout-navigation,
+    .back-button,
+    .messages {
         display: none !important;
+        visibility: hidden !important;
+    }
+
+    html,
+    body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+    }
+
+    .layout-content {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        min-height: 0 !important;
     }
 
     .export-page {
-        background-color: #ffffff;
-        padding: 0;
-        min-height: auto;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        min-height: 0 !important;
+        zoom: 0.82; /* Scales cleanly to fit 1–2 pages with no blank trailing page */
     }
 
     .summary-sheet {
-        max-width: 100%;
-        width: 100%;
-        margin: 0;
-        padding: 0;
-        border: none;
-        box-shadow: none;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 1.25rem 1.5rem !important;
+        border: 2px solid #3d6d87 !important;
+        border-radius: 10px !important;
+        box-shadow: none !important;
+    }
+
+    .doc-section {
+        margin-bottom: 1.15rem !important;
+        break-inside: auto !important;
+    }
+
+    .info-grid,
+    .packing-summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+
+    .finance-two-col {
+        grid-template-columns: 1.4fr 1fr !important;
     }
 }
+
