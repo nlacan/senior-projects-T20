@@ -1,0 +1,89 @@
+.visa-planner-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    color:#1f3b4d;
+    background-color: #a9d6f5;
+    box-sizing: border-box;
+    padding:0;
+
+    /* add cloud background image */
+    background-color: #a9d6f5;
+    background-image: url('./clouds-bg.svg');
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+}
+
+/* Top Bar */
+.visa-top-bar {
+    background-color: #3d6d87;
+    color: white;
+    padding: 0.85rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.1rem;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.header-back-btn {
+    display: inline-block;
+    padding: 10px 15px;
+    background-color: #f5d976;
+    color: #000000;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+    transition: background-color 0.2s ease;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.header-back-btn:hover {
+    background-color: #d3b239;
+    text-decoration: underline;
+}
+
+.visa-header {
+    color:#1f3b4d;
+    font-size: 2rem;
+    margin-bottom: 8px;
+}
+
+.visa-description {
+    max-width: 600px;
+    margin: 3rem auto 1.5rem;
+    padding: 0 1rem;
+    text-align: center;
+    font-size: 1.1rem;
+    color: #1f3b4d;
+    line-height: 1.5;
+}
+
+.visa-planner-button {
+    align-self: center;
+    display: inline-block;
+    padding: 14px 28px;
+    background-color: #f5d976;
+    color: #000000;
+    border: 2px solid #3d6d87;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+    transition: background-color 0.2s ease;
+}
+
+.visa-planner-button:hover {
+    background-color: #d3b239;
+    text-decoration: underline;
+}
+
+.back-link {
+    margin-top: 24px;
+    color: #0066cc;
+    text-decoration: underline;
+}

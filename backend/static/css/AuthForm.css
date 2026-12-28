@@ -1,0 +1,79 @@
+.auth-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #a9d6f5;
+
+    /* add cloud background image */
+    background-color: #a9d6f5;
+    background-image: url('./clouds-bg.svg');
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+}
+
+.auth-card {
+    background: #c3e3fa;
+    border: 2px solid #3d6d87;
+    padding: 2.5rem;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 360px;
+}
+
+.auth-card h2 {
+    margin-bottom: 1.5rem;
+    text-align: center;
+    color: #1f3b4d;
+}
+
+.auth-field {
+    margin-bottom: 1rem;
+}
+
+.auth-field input {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #3d6d87;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    box-sizing: border-box;
+    background-color: #eaf5fd;
+    color: #1f3b4d;
+}
+
+.auth-field input:focus {
+    outline: none;
+    border-color: #1f3b4d;
+}
+
+.auth-button {
+    width: 100%;
+    padding: 0.7rem;
+    background-color: #f5d976;
+    color: #1f3b4d;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 0.5rem;
+}
+
+.auth-button:hover {
+    background-color: #e9c85a;
+}
+
+.auth-error {
+    color: crimson;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+}
+
+.auth-footer {
+    margin-top: 1.25rem;
+    text-align: center;
+    font-size: 0.9rem;
+    color: #1f3b4d;
+}
