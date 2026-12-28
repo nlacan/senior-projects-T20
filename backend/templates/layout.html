@@ -50,20 +50,27 @@
         
     </header>
     {% endblock %}
+
     <!-- Content for individual pages -->
     <main class ="layout-content">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="message {{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
         {% block content %}
         {% endblock %}
     </main>
 
        <!-- Shared back navigation -->
-        <!--TEMP REPLACE WHEN WE SWTICH TO TEMPLATES-->
     {% block navigation %}
-        <div class="layout-navigation">
-            <a href="http://127.0.0.1:5173/dashboard" class="back-button">
-                ← Dashboard
-            </a>
-        </div>
+        {% if user.is_authenticated %}
+            <div class="layout-navigation">
+                <a href="{% url 'dashboard' %}" class="back-button">← Dashboard</a>
+            </div>
+        {% endif %}
     {% endblock %}
 
     {% block extra_js %}

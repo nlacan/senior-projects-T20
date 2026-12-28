@@ -1,110 +1,127 @@
-from django.http import Http404
-from django.contrib.auth import get_user_model, authenticate, login
-from rest_framework import generics, status
-from .serializers import UserSerializer, StudentProfileSerializer
-from rest_framework.permissions import IsAuthenticated, AllowAny
-from .models import StudentProfile
-from rest_framework.exceptions import ValidationError
-from django.db import transaction, IntegrityError
-from rest_framework.response import Response
-from rest_framework.views import APIView
-from django.shortcuts import get_object_or_404
-from program.models import StudyAbroadProgram
-from program.serializers import ProgramSerializer
-from rest_framework_simplejwt.tokens import RefreshToken
+from django.contrib import messages
+from django.contrib.auth import get_user_model, authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError
+from django.shortcuts import redirect, render
+from django.urls import NoReverseMatch, reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 
 User = get_user_model()
 
+DEFAULT_INCOMPLETE_SECTIONS =[
+    "Profile details",
+    "Program Selection",
+    "Visa Application",
+    "Budgect Review",
+    "Scholarship Application",
+    "Housing Planner",
+    "Flight Booking",
+    "Health Insurance Form",
+    "Packing Checklist",
+]
 
-class TokenAndSessionLoginView(APIView):
-    permission_classes = [AllowAny]
+def home_view(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+    return render(request, "account/home.html")
 
-    def post(self, request):
-        email = request.data.get("email")
-        password = request.data.get("password")
+def login_view(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
 
+    email = ""
+    if request.method == "POST":
+        email = request.POST.get("email", "").strip().lower()
+        password = request.POST.get("password", "")
+
+        # Works for custom User models with USERNAME_FIELD = "email"
+        # and standard backends expecting username=.
         user = authenticate(request, email=email, password=password)
-        if not user:
-            return Response({"detail": "Invalid credentials"}, status=401)
+        if user is None:
+            user = authenticate(request, username=email, password=password)
 
-        login(request, user)
+        if user is not None:
+            login(request, user)
+            next_url = request.POST.get("next") or request.GET.get("next")
+            if next_url and url_has_allowed_host_and_scheme(
+                url=next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                return redirect(next_url)
+            return redirect("dashboard")
 
-        refresh = RefreshToken.for_user(user)
-        return Response({
-            "access": str(refresh.access_token),
-            "refresh": str(refresh),
-        })
+        messages.error(request, "Invalid email or password.")
 
-class UserRegisterView(generics.CreateAPIView):
-    serializer_class = UserSerializer
-    permission_classes = [AllowAny]
-    authentication_classes = []
-    
-class UserDetailView(generics.RetrieveAPIView):
-    serializer_class = UserSerializer
-    permission_classes = [IsAuthenticated] 
+    return render(request, "account/login.html", {"email": email})
 
-    def get_object(self):
-        return self.request.user
 
-class StudentProfileCreateView(generics.CreateAPIView):
-    permission_classes = [IsAuthenticated]
-    serializer_class = StudentProfileSerializer
+def register_view(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
 
-    @transaction.atomic
-    def perform_create(self, serializer):
-        if StudentProfile.objects.filter(user=self.request.user).exists():
-            raise ValidationError({"detail": "A student profile already exists for this user."})
+    email = ""
+    if request.method == "POST":
+        email = request.POST.get("email", "").strip().lower()
+        password = request.POST.get("password", "")
+
+        if len(password) < 8:
+            messages.error(request, "Password must be at least 8 characters.")
+            return render(request, "account/register.html", {"email": email})
+
+        username_field = getattr(User, "USERNAME_FIELD", "username")
+        create_kwargs = {"password": password}
+
+        if username_field == "email":
+            create_kwargs["email"] = email
+        else:
+            create_kwargs[username_field] = email
+            if any(f.name == "email" for f in User._meta.fields):
+                create_kwargs["email"] = email
+
         try:
-            serializer.save(user=self.request.user)
+            user = User.objects.create_user(**create_kwargs)
         except IntegrityError:
-            raise ValidationError({"detail": "A student profile already exists for this user."})
+            messages.error(request, "An account with that email already exists.")
+            return render(request, "account/register.html", {"email": email})
 
-class StudentProfileRetrieveUpdateView(generics.RetrieveUpdateAPIView):
-    permission_classes = [IsAuthenticated]
-    serializer_class = StudentProfileSerializer
+        authenticated_user = authenticate(request, email=email, password=password) or authenticate(
+            request, username=email, password=password
+        )
+        login(request, authenticated_user or user)
 
-    def get_object(self):
         try:
-            return StudentProfile.objects.select_related("user").get(user=self.request.user)
-        except StudentProfile.DoesNotExist:
-            raise Http404("Student profile not found.")
+            return redirect("create_profile")
+        except NoReverseMatch:
+            return redirect("dashboard")
+
+    return render(request, "account/register.html", {"email": email})
 
 
-class WishlistItemView(APIView):
-    permission_classes = [IsAuthenticated]
+@login_required(login_url="login")
+def logout_view(request):
+    if request.method == "POST":
+        logout(request)
+        return redirect("home")
+    return redirect("dashboard")
 
-    def _get_profile(self, user):
-        return get_object_or_404(
-            StudentProfile.objects.select_related("user", "favorite_program").prefetch_related(
-                "wishlist_programs",
-            ),
-            user=user,
-        )
 
-    def post(self, request, program_id):
-        profile = self._get_profile(request.user)
-        program = get_object_or_404(StudyAbroadProgram, pk=program_id)
-        profile.wishlist_programs.add(program)
-        serializer = StudentProfileSerializer(profile)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+@login_required(login_url="login")
+def dashboard_view(request):
+    profile = getattr(request.user, "studentprofile", None)
+    favorite_program = getattr(profile, "favorite_program", None) if profile else None
 
-    def delete(self, request, program_id):
-        profile = self._get_profile(request.user)
-        program = get_object_or_404(StudyAbroadProgram, pk=program_id)
-        profile.wishlist_programs.remove(program)
-        serializer = StudentProfileSerializer(profile)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+    first_name = (
+        getattr(profile, "first_name", None)
+        or getattr(request.user, "first_name", None)
+        or "User"
+    )
 
-class WishlistListView(generics.ListAPIView):
-    serializer_class = ProgramSerializer
-    permission_classes = [IsAuthenticated]
-
-    def get_queryset(self):
-        profile = get_object_or_404(
-            StudentProfile.objects.select_related("user", "favorite_program").prefetch_related(
-                "wishlist_programs",
-            ),
-            user=self.request.user,
-        )
-        return profile.wishlist_programs.all()
+    context = {
+        "first_name": first_name,
+        "favorite_program": favorite_program,
+        "days_until_study_abroad": 0,
+        "upcoming_meetings": "None scheduled",
+        "incomplete_sections": DEFAULT_INCOMPLETE_SECTIONS,
+    }
+    return render(request, "account/dashboard.html", context)
