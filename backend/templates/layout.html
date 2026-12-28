@@ -27,28 +27,26 @@
 
     <!-- Shared header -->
     {% block header %}
-    <header class="layout-header">
+        {% if user.is_authenticated %}
+            <header class="layout-header">
 
-        <div></div>
-        
-        <!-- Greeting for the current user -->
-        <div class ="header-title">
-            {% block greeting %}
-                {% if user.is_authenticated %}
-                    Hello, {{ user.first_name|default:"User" }}
-                {% else %}
-                    Hello, Guest
-                {% endif %}
-            {% endblock %}
-        </div>
+                <div></div>
+            
+                <!-- Greeting for the current user -->
+                <div class ="header-title">
+                    {% block greeting %}
+                            Hello, {{ user.first_name|default:"User" }}
+                    {% endblock %}
+                </div>
 
-        <!-- Optional header buttons-->
-        <div class = "header-actions">
-            {% block header_actions %}
-            {% endblock %}
-        </div>
-        
-    </header>
+            <!-- Optional header buttons-->
+            <div class = "header-actions">
+                {% block header_actions %}
+                {% endblock %}
+            </div>
+            
+            </header>
+        {% endif %}
     {% endblock %}
 
     <!-- Content for individual pages -->
