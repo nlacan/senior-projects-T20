@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+{% load static humanize %}
+
+{% block title %}Budget Calculator{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/BudgetCalculator.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="budget-page">
+    {% if not program %}
+        <p class="empty-note">Select a program in the Programs List first.</p>
+        <a href="{% url 'programList' %}" class="layout-button" style="text-decoration: none; display: inline-block; margin-top: 1rem;">
+            Select a Program
+        </a>
+    {% else %}
+        <h2 class="page-title">Budget Calculator</h2>
+        <p class="program-subtitle">Estimate for {{ program.title }}</p>
+
+        {% if not budget_items %}
+            <p class="empty-note">No budget breakdown has been entered for this program yet.</p>
+        {% else %}
+            <div class="budget-layout">
+                <!-- Left Card: Cost Breakdown Pie Chart -->
+                <div class="section-box chart-box">
+                    <div class="section-header-bar">Cost Breakdown</div>
+                    <div class="pie-chart" style="background: conic-gradient({{ gradient }});"></div>
+                    <ul class="chart-legend">
+                        {% for s in slices %}
+                            <li>
+                                <span class="legend-swatch" style="background-color: {{ s.color }};"></span>
+                                {{ s.label }} — ${{ s.amount|floatformat:0|intcomma }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Right Card: Financial Summary -->
+                <div class="section-box summary-box">
+                    <div class="section-header-bar">Summary</div>
+                    <div class="summary-row">
+                        <span>Total Estimated Cost</span>
+                        <span>${{ budget_total|floatformat:0|intcomma }}</span>
+                    </div>
+                    <div class="summary-row received-row">
+                        <span>Scholarships Received</span>
+                        <span>− ${{ received_total|floatformat:0|intcomma }}</span>
+                    </div>
+                    {% if received_scholarships %}
+                        <ul class="received-list">
+                            {% for s in received_scholarships %}
+                                <li>{{ s.name }} — ${{ s.amount|floatformat:0|intcomma }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                    <div class="summary-row out-of-pocket-row">
+                        <span>Out of Pocket</span>
+                        <span>${{ out_of_pocket|floatformat:0|intcomma }}</span>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

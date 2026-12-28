@@ -1,18 +1,11 @@
 .budget-page {
-    min-height: 100vh;
-    background-color: #a9d6f5;
-    padding: 2rem 1.5rem 6rem;
+    background-color: transparent;
+    padding: 0rem 1.5rem 5rem;
     box-sizing: border-box;
     width: 100%;
     text-align: center;
-
-    /* add cloud background image */
-    background-color: #a9d6f5;
-    background-image: url('./clouds-bg.svg');
-    background-size: cover;
-    background-position: center top;
-    background-repeat: no-repeat;
 }
+
 .page-title {
     display: inline-block;
     font-size: 1.8rem;
@@ -22,11 +15,13 @@
     border-radius: 999px;
     margin: 0 0 0.5rem;
 }
+
 .program-subtitle {
     color: #1f3b4d;
     margin: 0 0 2rem;
     font-weight: 600;
 }
+
 .budget-layout {
     display: flex;
     gap: 1.5rem;
@@ -35,6 +30,7 @@
     max-width: 900px;
     margin: 0 auto;
 }
+
 .section-box {
     background: #c3e3fa;
     border: 2px solid #3d6d87;
@@ -42,14 +38,18 @@
     padding: 1rem;
     margin-bottom: 1.5rem;
     text-align: center;
+    box-sizing: border-box;
 }
+
 .chart-box {
     flex: 1 1 320px;
 }
+
 .summary-box {
     flex: 1 1 320px;
     text-align: left;
 }
+
 .section-header-bar {
     background-color: #3d6d87;
     color: white;
@@ -60,6 +60,7 @@
     border-radius: 6px 6px 0 0;
     font-size: 1.05rem;
 }
+
 .pie-chart {
     width: 200px;
     height: 200px;
@@ -68,6 +69,7 @@
     border: 3px solid #ffffff;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
+
 .chart-legend {
     list-style: none;
     margin: 0;
@@ -75,6 +77,7 @@
     text-align: left;
     display: inline-block;
 }
+
 .chart-legend li {
     display: flex;
     align-items: center;
@@ -83,6 +86,7 @@
     color: #1f3b4d;
     font-size: 0.9rem;
 }
+
 .legend-swatch {
     width: 12px;
     height: 12px;
@@ -90,6 +94,7 @@
     flex-shrink: 0;
     display: inline-block;
 }
+
 .summary-row {
     display: flex;
     justify-content: space-between;
@@ -98,10 +103,12 @@
     font-weight: 600;
     border-bottom: 1px solid rgba(61, 109, 135, 0.2);
 }
+
 .received-row {
     color: #2f7d4f;
     font-weight: 500;
 }
+
 .received-list {
     list-style: none;
     margin: 0 0 0.5rem;
@@ -109,9 +116,11 @@
     font-size: 0.8rem;
     color: #3d6d87;
 }
+
 .received-list li {
     padding: 0.15rem 0;
 }
+
 .out-of-pocket-row {
     background-color: #f5d976;
     border-radius: 6px;
@@ -120,20 +129,8 @@
     font-size: 1.1rem;
     border-bottom: none;
 }
+
 .empty-note {
     color: #5a7184;
     font-style: italic;
-}
-.back-button {
-    position: fixed;
-    bottom: 1.5rem;
-    left: 1.5rem;
-    background-color: #f5d976;
-    color: #1f3b4d;
-    padding: 0.6rem 1.25rem;
-    border-radius: 999px;
-    font-weight: 600;
-    text-decoration: none;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-    z-index: 10;
 }
