@@ -17,6 +17,7 @@ from .models import (
 
 from .utili import fetch_weather
 
+# Views for the Program Page
 def _get_wishlist_qs(profile):
     if profile and hasattr(profile, "wishlist_programs"):
         return profile.wishlist_programs
@@ -136,6 +137,7 @@ def program_detail_view(request, pk):
         },
     )
 
+# Views for the Compare Programs Page
 @login_required(login_url="login")
 def compare_programs(request):
     form = ProgramComparisonForm(request.GET or None)
@@ -178,7 +180,7 @@ def compare_programs(request):
         "rows": rows,
     })
 
-# Packing List Views
+# Views for the Packing List Page
 PACKING_CATEGORIES = [
     "Documents",
     "Clothing",
@@ -329,7 +331,7 @@ def packing_list_view(request):
         },
     )
 
-# Views for Budget Calculator
+# Views for the Budget Calculator page
 CATEGORY_COLORS = {
     "Tuition": "#3d6d87",
     "Housing": "#f5d976",
@@ -340,6 +342,7 @@ FALLBACK_COLORS = ["#3d6d87", "#f5d976", "#7fb8d9", "#1f3b4d", "#a9d6f5"]
 
 @login_required(login_url="login")
 def budget_calculator_view(request):
+
     profile, _ = StudentProfile.objects.get_or_create(user=request.user)
     program = profile.favorite_program
 
@@ -402,5 +405,87 @@ def budget_calculator_view(request):
             "received_scholarships": received_scholarships,
             "received_total": received_total,
             "out_of_pocket": out_of_pocket,
+        },
+    )
+
+# Views for the Scholarship Matcher Page
+@login_required(login_url="login")
+def scholarship_matcher_view(request):
+    profile, _ = StudentProfile.objects.get_or_create(user=request.user)
+    program = profile.favorite_program
+
+    if not program:
+        return render(
+            request,
+            "program/scholarship_matcher.html",
+            {"program": None},
+        )
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+        scholarship_id = request.POST.get("scholarship_id")
+        scholarship = get_object_or_404(Scholarship, pk=scholarship_id)
+
+        if action == "save":
+            ScholarshipStatus.objects.update_or_create(
+                student=request.user,
+                scholarship=scholarship,
+                defaults={"status": ScholarshipStatus.Status.SAVED},
+            )
+            messages.success(request, f"Saved '{scholarship.name}'.")
+
+        elif action == "remove":
+            ScholarshipStatus.objects.filter(
+                student=request.user,
+                scholarship=scholarship,
+            ).delete()
+            messages.info(request, f"Removed '{scholarship.name}' from saved scholarships.")
+
+        elif action == "update_status":
+            new_status = request.POST.get("status", "").strip()
+            valid_statuses = {choice[0] for choice in ScholarshipStatus.Status.choices}
+            if new_status in valid_statuses:
+                ScholarshipStatus.objects.update_or_create(
+                    student=request.user,
+                    scholarship=scholarship,
+                    defaults={"status": new_status},
+                )
+                messages.success(request, f"Updated '{scholarship.name}' status.")
+
+        return redirect("scholarshipMatcher")
+
+    scholarships = list(
+        Scholarship.objects.filter(
+            Q(program=program) | Q(program__isnull=True)
+        ).order_by("-amount", "name")
+    )
+
+    user_statuses = dict(
+        ScholarshipStatus.objects.filter(student=request.user).values_list(
+            "scholarship_id", "status"
+        )
+    )
+
+    saved_scholarships = []
+    available_scholarships = []
+
+    for sch in scholarships:
+        current_status = user_statuses.get(sch.id)
+        if current_status is not None:
+            saved_scholarships.append({
+                "scholarship": sch,
+                "status": current_status,
+            })
+        else:
+            available_scholarships.append(sch)
+
+    return render(
+        request,
+        "program/scholarship_matcher.html",
+        {
+            "program": program,
+            "saved_scholarships": saved_scholarships,
+            "available_scholarships": available_scholarships,
+            "status_choices": ScholarshipStatus.Status.choices,
         },
     )

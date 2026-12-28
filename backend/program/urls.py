@@ -13,9 +13,12 @@ urlpatterns = [
     # Django login for program comparison
     path('compare-login/', LoginView.as_view(template_name='program/login.html', next_page='programComparePage'), name='programCompareLogin'),
 
-    # Django page to route to packing list
+    # Django path to route to packing list page
     path("packing-list/", views.packing_list_view, name="packingList"),
 
-    # Django page to route to budget calculator
+    # Django path to route to budget calculator page
     path("budget/", views.budget_calculator_view, name="budgetCalculator"),
+
+    # Django path to route to scholarship matcher page
+    path("scholarships/", views.scholarship_matcher_view, name="scholarshipMatcher"),
 ]
