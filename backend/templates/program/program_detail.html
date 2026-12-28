@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}{{ program.title }} — PackAbroad{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/ProgramsList.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="programs-page">
+    <h2 class="page-title">{{ program.title }}</h2>
+
+    <div class="section-box">
+        <div class="section-header-bar">Program Details</div>
+        <p><strong>Location:</strong> {{ program.host_city }}, {{ program.host_country }}</p>
+        <p><strong>Term:</strong> {{ program.term }}</p>
+        <p><strong>Estimated Cost:</strong> ${{ program.tuition_cost|default:0|floatformat:0 }}</p>
+        {% if program.description %}
+            <p>{{ program.description }}</p>
+        {% endif %}
+
+        <div class="filter-actions">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="select_program">
+                <button type="submit">{% if is_selected %}Selected Program{% else %}Select Program{% endif %}</button>
+            </form>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="toggle_wishlist">
+                <button type="submit">{% if is_wishlisted %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
