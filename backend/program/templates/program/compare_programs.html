@@ -3,9 +3,6 @@
 
 {% block title %}Compare Programs{% endblock %}
 
-{% block header %}
-{% endblock %}
-
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'css/compare_programs.css' %}">
 {% endblock %}
@@ -45,52 +42,49 @@
 
         </form>
 
-    <!-- Display comparison results -->
-    {% if rows %}
-         
-        <div class="comparison-results">
-            <p>Blue: Matching attributes</p>
-            <p>Yellow: Different attributes</p>
-            <table class="comparison-table">
+        <!-- Display comparison results -->
+        {% if rows %}
+            <div class="comparison-results">
+                <p>Blue: Matching attributes</p>
+                <p>Yellow: Different attributes</p>
+                <table class="comparison-table">
 
-                <thead>
-                    <tr>
-                        <th>Attribute</th>
-                        <th>{{ first.title }}</th>
-                        <th>{{ second.title }}</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    {% for row in rows %}
-                        <tr class="{{ row.comparison }}">
-                            <th scope="row">{{ row.label }}</th>
-
-                            <td>
-                                {% if row.first == None or row.first == "" %}
-                                    Not available
-                                {% else %}
-                                    {{ row.first }}
-                                {% endif %}
-                            </td>
-
-                            <td>
-                                {% if row.second == None or row.second == "" %}
-                                    Not available
-                                {% else %}
-                                    {{ row.second }}
-                                {% endif %}
-                            </td>
+                    <thead>
+                        <tr>
+                            <th>Attribute</th>
+                            <th>{{ first.title }}</th>
+                            <th>{{ second.title }}</th>
                         </tr>
-                    {% endfor %}
+                    </thead>
 
-                </tbody>
+                    <tbody>
+                        {% for row in rows %}
+                            <tr class="{{ row.comparison }}">
+                                <th scope="row">{{ row.label }}</th>
 
-            </table>
-            
+                                <td>
+                                    {% if row.first == None or row.first == "" %}
+                                        Not available
+                                    {% else %}
+                                        {{ row.first }}
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if row.second == None or row.second == "" %}
+                                        Not available
+                                    {% else %}
+                                        {{ row.second }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
         {% endif %}
-        
+
     </div>
 
 </div>
