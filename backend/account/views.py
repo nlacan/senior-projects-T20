@@ -5,6 +5,9 @@ from django.db import IntegrityError
 from django.shortcuts import redirect, render
 from django.urls import NoReverseMatch, reverse
 from django.utils.http import url_has_allowed_host_and_scheme
+from decimal import Decimal, InvalidOperation
+from django.utils.dateparse import parse_date
+from .models import StudentProfile
 
 User = get_user_model()
 
@@ -12,7 +15,7 @@ DEFAULT_INCOMPLETE_SECTIONS =[
     "Profile details",
     "Program Selection",
     "Visa Application",
-    "Budgect Review",
+    "Budget Review",
     "Scholarship Application",
     "Housing Planner",
     "Flight Booking",
@@ -104,6 +107,100 @@ def logout_view(request):
         logout(request)
         return redirect("home")
     return redirect("dashboard")
+
+@login_required(login_url="login")
+@login_required(login_url="login")
+def create_profile_view(request):
+    profile, _ = StudentProfile.objects.get_or_create(user=request.user)
+    field_names = {f.name for f in StudentProfile._meta.fields}
+
+    values = {
+        "first_name": request.user.first_name or "",
+        "last_name": request.user.last_name or "",
+        "dob": "",
+        "major": getattr(profile, "major", "") or "",
+        "gpa": "",
+        "home_country": "",
+    }
+
+    prefs = getattr(profile, "preferences", None)
+    if isinstance(prefs, dict):
+        values["dob"] = prefs.get("dob") or ""
+        if prefs.get("gpa") is not None:
+            values["gpa"] = str(prefs.get("gpa"))
+        values["home_country"] = prefs.get("home_country") or ""
+
+    if "dob" in field_names and getattr(profile, "dob", None):
+        values["dob"] = profile.dob.isoformat()
+    if "gpa" in field_names and getattr(profile, "gpa", None) is not None:
+        values["gpa"] = str(profile.gpa)
+    if "home_country" in field_names and getattr(profile, "home_country", None):
+        values["home_country"] = profile.home_country
+
+    if request.method == "POST":
+        first_name = request.POST.get("first_name", "").strip()
+        last_name = request.POST.get("last_name", "").strip()
+        dob_raw = request.POST.get("dob", "").strip()
+        major = request.POST.get("major", "").strip()
+        gpa_raw = request.POST.get("gpa", "").strip()
+        home_country = request.POST.get("home_country", "").strip()
+
+        values.update({
+            "first_name": first_name,
+            "last_name": last_name,
+            "dob": dob_raw,
+            "major": major,
+            "gpa": gpa_raw,
+            "home_country": home_country,
+        })
+
+        if not first_name or not last_name or not dob_raw or not major:
+            messages.error(request, "Please fill out all required profile fields.")
+            return render(request, "account/create_profile.html", values)
+
+        parsed_dob = parse_date(dob_raw)
+        gpa_val = None
+        if gpa_raw:
+            try:
+                gpa_val = float(Decimal(gpa_raw))
+            except InvalidOperation:
+                messages.error(request, "Enter a valid GPA.")
+                return render(request, "account/create_profile.html", values)
+
+        request.user.first_name = first_name
+        request.user.last_name = last_name
+        request.user.save(update_fields=["first_name", "last_name"])
+
+        update_fields = []
+        if "major" in field_names:
+            profile.major = major
+            update_fields.append("major")
+        if "dob" in field_names and parsed_dob:
+            profile.dob = parsed_dob
+            update_fields.append("dob")
+        if "gpa" in field_names:
+            profile.gpa = gpa_val
+            update_fields.append("gpa")
+        if "home_country" in field_names:
+            profile.home_country = home_country
+            update_fields.append("home_country")
+        if "preferences" in field_names:
+            next_prefs = dict(prefs) if isinstance(prefs, dict) else {}
+            next_prefs.update({
+                "dob": dob_raw,
+                "gpa": gpa_val,
+                "home_country": home_country,
+            })
+            profile.preferences = next_prefs
+            update_fields.append("preferences")
+
+        if update_fields:
+            profile.save(update_fields=update_fields)
+
+        messages.success(request, "Profile saved.")
+        return redirect("dashboard")
+
+    return render(request, "account/create_profile.html", values)
 
 
 @login_required(login_url="login")
