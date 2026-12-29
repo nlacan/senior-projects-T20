@@ -1,6 +1,8 @@
 from django.contrib import messages
-from django.contrib.auth import get_user_model, authenticate, login, logout
+from django.contrib.auth import get_user_model, authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.shortcuts import redirect, render
 from django.urls import NoReverseMatch, reverse
@@ -73,7 +75,6 @@ def login_view(request):
 
     return render(request, "account/login.html", {"email": email})
 
-
 def register_view(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
@@ -114,7 +115,6 @@ def register_view(request):
             return redirect("dashboard")
 
     return render(request, "account/register.html", {"email": email})
-
 
 @login_required(login_url="login")
 def logout_view(request):
@@ -215,6 +215,134 @@ def create_profile_view(request):
         return redirect("dashboard")
 
     return render(request, "account/create_profile.html", values)
+
+# Views for User to edit profile
+@login_required(login_url="login")
+def edit_profile_view(request):
+    profile, _ = StudentProfile.objects.get_or_create(user=request.user)
+    field_names = {f.name for f in StudentProfile._meta.fields}
+
+    values = {
+        "first_name": request.user.first_name or "",
+        "last_name": request.user.last_name or "",
+        "dob": "",
+        "major": getattr(profile, "major", "") or "",
+        "gpa": "",
+        "home_country": "",
+        "is_editing": True,
+    }
+
+    prefs = getattr(profile, "preferences", None)
+    if isinstance(prefs, dict):
+        values["dob"] = prefs.get("dob") or ""
+        if prefs.get("gpa") is not None:
+            values["gpa"] = str(prefs.get("gpa"))
+        values["home_country"] = prefs.get("home_country") or ""
+
+    if "dob" in field_names and getattr(profile, "dob", None):
+        values["dob"] = profile.dob.isoformat()
+    if "gpa" in field_names and getattr(profile, "gpa", None) is not None:
+        values["gpa"] = str(profile.gpa)
+    if "home_country" in field_names and getattr(profile, "home_country", None):
+        values["home_country"] = profile.home_country
+
+    if request.method == "POST":
+        first_name = request.POST.get("first_name", "").strip()
+        last_name = request.POST.get("last_name", "").strip()
+        dob_raw = request.POST.get("dob", "").strip()
+        major = request.POST.get("major", "").strip()
+        gpa_raw = request.POST.get("gpa", "").strip()
+        home_country = request.POST.get("home_country", "").strip()
+
+        values.update({
+            "first_name": first_name,
+            "last_name": last_name,
+            "dob": dob_raw,
+            "major": major,
+            "gpa": gpa_raw,
+            "home_country": home_country,
+        })
+
+        if not first_name or not last_name or not dob_raw or not major:
+            messages.error(request, "Please fill out all required profile fields.")
+            return render(request, "account/edit_profile.html", values)
+
+        parsed_dob = parse_date(dob_raw)
+        gpa_val = None
+        if gpa_raw:
+            try:
+                gpa_val = float(Decimal(gpa_raw))
+            except InvalidOperation:
+                messages.error(request, "Enter a valid GPA.")
+                return render(request, "account/edit_profile.html", values)
+
+        request.user.first_name = first_name
+        request.user.last_name = last_name
+        request.user.save(update_fields=["first_name", "last_name"])
+
+        update_fields = []
+        if "major" in field_names:
+            profile.major = major
+            update_fields.append("major")
+        if "dob" in field_names and parsed_dob:
+            profile.dob = parsed_dob
+            update_fields.append("dob")
+        if "gpa" in field_names:
+            profile.gpa = gpa_val
+            update_fields.append("gpa")
+        if "home_country" in field_names:
+            profile.home_country = home_country
+            update_fields.append("home_country")
+        if "preferences" in field_names:
+            next_prefs = dict(prefs) if isinstance(prefs, dict) else {}
+            next_prefs.update({
+                "dob": dob_raw,
+                "gpa": gpa_val,
+                "home_country": home_country,
+            })
+            profile.preferences = next_prefs
+            update_fields.append("preferences")
+
+        if update_fields:
+            profile.save(update_fields=update_fields)
+
+        messages.success(request, "Profile updated successfully.")
+        return redirect("dashboard")
+
+    return render(request, "account/edit_profile.html", values)
+
+
+@login_required(login_url="login")
+def change_password_view(request):
+    if request.method == "POST":
+        current_password = request.POST.get("current_password", "")
+        new_password = request.POST.get("new_password", "")
+        confirm_password = request.POST.get("confirm_password", "")
+
+        if not request.user.check_password(current_password):
+            messages.error(request, "Your current password is incorrect.")
+            return render(request, "account/change_password.html")
+
+        if new_password != confirm_password:
+            messages.error(request, "New passwords do not match.")
+            return render(request, "account/change_password.html")
+
+        try:
+            validate_password(new_password, user=request.user)
+        except ValidationError as exc:
+            for err in exc.messages:
+                messages.error(request, err)
+            return render(request, "account/change_password.html")
+
+        request.user.set_password(new_password)
+        request.user.save(update_fields=["password"])
+        # Keep the user logged in after changing their password
+        update_session_auth_hash(request, request.user)
+
+        messages.success(request, "Your password has been updated.")
+        return redirect("edit_profile")
+
+    return render(request, "account/change_password.html")
 
 # View for the User's dashboard
 @login_required(login_url="login")

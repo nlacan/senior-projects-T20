@@ -1,4 +1,5 @@
-from django.urls import path
+from django.contrib.auth import views as auth_views
+from django.urls import path, reverse_lazy
 from . import views
 
 urlpatterns = [
@@ -7,5 +8,41 @@ urlpatterns = [
     path("logout/", views.logout_view, name="logout"),
     path("dashboard/", views.dashboard_view, name="dashboard"),
     path("create-profile/", views.create_profile_view, name="create_profile"),
+    path("edit-profile/", views.edit_profile_view, name="edit_profile"),
+    path("change-password/", views.change_password_view, name="change_password"),
     path("export-pdf/", views.export_summary_view, name="export_pdf"),
+
+    # Paths for Django's built-in password reset feature
+        path(
+        "password-reset/",
+        auth_views.PasswordResetView.as_view(
+            template_name="account/password_reset.html",
+            email_template_name="account/password_reset_email.txt",
+            html_email_template_name="account/password_reset_email.html",
+            success_url=reverse_lazy("password_reset_done"),
+        ),
+        name="password_reset",
+    ),
+    path(
+        "password-reset/done/",
+        auth_views.PasswordResetDoneView.as_view(
+            template_name="account/password_reset_done.html"
+        ),
+        name="password_reset_done",
+    ),
+    path(
+        "reset/<uidb64>/<token>/",
+        auth_views.PasswordResetConfirmView.as_view(
+            template_name="account/password_reset_confirm.html",
+            success_url=reverse_lazy("password_reset_complete"),
+        ),
+        name="password_reset_confirm",
+    ),
+    path(
+        "reset/done/",
+        auth_views.PasswordResetCompleteView.as_view(
+            template_name="account/password_reset_complete.html"
+        ),
+        name="password_reset_complete",
+    ),
 ]
