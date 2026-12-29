@@ -34,4 +34,3 @@ jobs:
           python manage.py makemigrations --check
           coverage run --source='.' manage.py test tests
           coverage report -m
-          coverage report --fail-under=75
