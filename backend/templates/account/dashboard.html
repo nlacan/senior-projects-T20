@@ -1,0 +1,80 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Dashboard — PackAbroad{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/Dashboard.css' %}">
+{% endblock %}
+
+{% block header %}
+<header class="dashboard-header">
+    <span class="header-spacer"></span>
+    <span class="header-title">Welcome Back, {{ first_name }}</span>
+    <form method="post" action="{% url 'logout' %}" class="inline-form">
+        {% csrf_token %}
+        <button type="submit" class="logout-button"> Logout</button>
+    </form>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="dashboard-body">
+        <div class="dashboard-left">
+            <div class="dashboard-left-box">
+                <div class="box-header-bar">What would you like to do?</div>
+                <div class="dashboard-grid-area">
+                    <div class="dashboard-grid">
+                        <a class="dashboard-card" href="{% url 'programList' %}">Programs</a>
+                        <a class="dashboard-card" href="/programs/compare-page">Compare Programs</a>
+                        <a class="dashboard-card" href="/medical/planner">Medical Planner</a>
+                        <a class="dashboard-card" href="#">Visa Planner</a>
+                        <a class="dashboard-card" href="{% url 'budgetCalculator' %}" class="dashboard-card">Budget Calculator</a>
+                        <a class="dashboard-card" href="{% url 'book_appointment' %}" class="dashboard-card">Book Advisor Appointment</a>
+                        <a class="dashboard-card" href="{% url 'scholarshipMatcher' %}" class="dashboard-card">Scholarship Matcher</a>
+                        <a class="dashboard-card" href="{% url 'packingList' %}" class="dashboard-card">Packing Checklist</a>
+                        <a class="dashboard-card" href="{% url 'discussionBoard' %}" class="dashboard-card">Discussion Board</a>
+                        <a class="dashboard-card" href="{% url 'export_pdf' %}" class="dashboard-card">Export Summary PDF</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-right">
+            <div class="dashboard-stack">
+                <div class="dashboard-box">
+                    <div class="box-header-bar">Days Until Your Study Abroad</div>
+                    <div class="counter-number">{{ days_until_study_abroad }}</div>
+                </div>
+
+                <div class="dashboard-box">
+                    <div class="box-header-bar">Program and Term</div>
+                    {% if favorite_program %}
+                        <p>{{ favorite_program.title }}</p>
+                        <p>{{ favorite_program.term }}</p>
+                    {% else %}
+                        <p>Not selected yet</p>
+                    {% endif %}
+                </div>
+
+                <div class="dashboard-box">
+                    <div class="box-header-bar">Upcoming Meetings</div>
+                    <p>{{ upcoming_meetings }}</p>
+                </div>
+
+                <div class="dashboard-box">
+                    <div class="box-header-bar">To Do</div>
+                    <ul>
+                        {% for item in incomplete_sections %}
+                            <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block navigation %}{% endblock %}

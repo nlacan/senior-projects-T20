@@ -1,0 +1,140 @@
+.scholarship-page {
+    padding: 0rem 1.5rem 5rem;
+    background-color: transparent;
+    box-sizing: border-box;
+    width: 100%;
+    text-align: center;
+}
+
+.scholarship-page .page-title {
+    display: inline-block;
+    font-size: 1.8rem;
+    background-color: #f5d976;
+    color: #1f3b4d;
+    padding: 0.6rem 1.75rem;
+    border-radius: 999px;
+    margin: 0 0 0.5rem;
+}
+
+.program-subtitle {
+    color: #1f3b4d;
+    margin: 0 0 2rem;
+    font-weight: 600;
+}
+
+.section-box {
+    background: #c3e3fa;
+    border: 2px solid #3d6d87;
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 0 auto 1.5rem;
+    max-width: 700px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.section-header-bar {
+    background-color: #3d6d87;
+    color: white;
+    font-weight: 600;
+    text-align: center;
+    padding: 0.6rem;
+    margin: -1rem -1rem 1rem;
+    border-radius: 6px 6px 0 0;
+    font-size: 1.05rem;
+}
+
+.scholarship-list {
+    max-height: 320px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-right: 0.25rem;
+}
+
+.scholarship-card {
+    background: #ffffff;
+    border: 2px solid #3d6d87;
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    text-align: left;
+}
+
+.scholarship-info h3 {
+    margin: 0 0 0.3rem;
+    font-size: 1rem;
+    color: #1f3b4d;
+}
+
+.scholarship-description {
+    margin: 0 0 0.3rem;
+    font-size: 0.85rem;
+    color: #1f3b4d;
+}
+
+.scholarship-meta {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #5a7184;
+}
+
+.no-link-note {
+    font-style: italic;
+    margin-top: 0.2rem;
+}
+
+.scholarship-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    flex-shrink: 0;
+    align-items: stretch;
+}
+
+.apply-button, .save-button {
+    padding: 0.4rem 1rem;
+    border: none;
+    border-radius: 999px;
+    background-color: #f5d976;
+    color: #1f3b4d;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+.save-button {
+    background-color: #eaf5fd;
+    border: 1px solid #3d6d87;
+}
+
+.remove-button {
+    width: 100%;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid #3d6d87;
+    border-radius: 999px;
+    background: transparent;
+    color: #3d6d87;
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+
+.scholarship-actions select {
+    width: 100%;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid #3d6d87;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: #1f3b4d;
+    font-size: 0.8rem;
+}
+
+.empty-note {
+    color: #5a7184;
+    font-style: italic;
+}

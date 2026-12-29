@@ -1,0 +1,240 @@
+{% extends "layout.html" %}
+{% load static humanize %}
+
+{% block title %}Export Study Abroad Summary{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/ExportPDF.css' %}">
+{% endblock %}
+
+{% block header_actions %}
+    <button type="button" class="print-pdf-btn no-print" onclick="window.print()">
+        Save / Print PDF
+    </button>
+{% endblock %}
+
+{% block content %}
+<div class="export-page">
+    <!-- Printable Document Sheet -->
+    <div class="summary-sheet">
+        <!-- Document Header -->
+        <div class="doc-header">
+            <div>
+                <h1 class="doc-title">Study Abroad Summary Report</h1>
+                <p class="doc-subtitle">
+                    Prepared for {{ user.first_name|default:"Student" }} {{ user.last_name }}
+                </p>
+            </div>
+            <div class="doc-meta">
+                <span>Generated on</span>
+                <strong>{{ generated_date|date:"F j, Y" }}</strong>
+            </div>
+        </div>
+
+        <!-- 1. Student Profile -->
+        <section class="doc-section">
+            <h2 class="doc-section-title">1. Student Profile</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Full Name</span>
+                    <span class="info-value">{{ user.first_name }} {{ user.last_name }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Email</span>
+                    <span class="info-value">{{ user.email }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Date of Birth</span>
+                    <span class="info-value">{{ dob_val }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Major</span>
+                    <span class="info-value">{{ major_val }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">GPA</span>
+                    <span class="info-value">{{ gpa_val }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Home Country</span>
+                    <span class="info-value">{{ home_country_val }}</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Program Selection -->
+        <section class="doc-section">
+            <h2 class="doc-section-title">2. Program Selection</h2>
+            {% if selected_program %}
+                <div class="selected-program-banner">
+                    <div>
+                        <span class="badge-planned">Selected Program</span>
+                        <h3>{{ selected_program.title }}</h3>
+                        <p>{{ selected_program.host_city }}, {{ selected_program.host_country }} — {{ selected_program.term|default:"Term TBD" }}</p>
+                    </div>
+                    {% if selected_program.tuition_cost %}
+                        <div class="program-cost-highlight">
+                            <span>Base Tuition Cost</span>
+                            <strong>${{ selected_program.tuition_cost|floatformat:0|intcomma }}</strong>
+                        </div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p class="doc-empty">No primary program selected yet.</p>
+            {% endif %}
+
+            {% if wishlisted_programs %}
+                <div class="wishlist-summary">
+                    <h4>Wishlisted Alternatives</h4>
+                    <ul>
+                        {% for p in wishlisted_programs %}
+                            <li>
+                                <strong>{{ p.title }}</strong> ({{ p.host_country }}{% if p.term %}, {{ p.term }}{% endif %})
+                                {% if p.tuition_cost %} — ${{ p.tuition_cost|floatformat:0|intcomma }}{% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- 3. Budget & Financial Estimate -->
+        <section class="doc-section">
+            <h2 class="doc-section-title">3. Budget &amp; Financial Estimate</h2>
+            {% if selected_program and budget_items %}
+                <div class="finance-two-col">
+                    <table class="doc-table">
+                        <thead>
+                            <tr>
+                                <th>Expense Category</th>
+                                <th class="text-right">Estimated Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in budget_items %}
+                                <tr>
+                                    <td>{{ item.label }}</td>
+                                    <td class="text-right">${{ item.amount|floatformat:0|intcomma }}</td>
+                                </tr>
+                            {% endfor %}
+                            <tr class="table-total-row">
+                                <td>Total Estimated Cost</td>
+                                <td class="text-right">${{ budget_total|floatformat:0|intcomma }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="net-cost-card">
+                        <div class="net-row">
+                            <span>Gross Estimated Cost</span>
+                            <span>${{ budget_total|floatformat:0|intcomma }}</span>
+                        </div>
+                        <div class="net-row discount">
+                            <span>Scholarships Received</span>
+                            <span>− ${{ received_total|floatformat:0|intcomma }}</span>
+                        </div>
+                        <div class="net-row final">
+                            <span>Net Out-of-Pocket</span>
+                            <span>${{ out_of_pocket|floatformat:0|intcomma }}</span>
+                        </div>
+                    </div>
+                </div>
+            {% elif selected_program %}
+                <p class="doc-empty">No budget items have been entered for this program yet.</p>
+            {% else %}
+                <p class="doc-empty">Select a program to generate a budget breakdown.</p>
+            {% endif %}
+        </section>
+
+        <!-- 4. Tracked Scholarships -->
+        <section class="doc-section">
+            <h2 class="doc-section-title">4. Tracked Scholarships</h2>
+            {% if tracked_scholarships %}
+                <table class="doc-table">
+                    <thead>
+                        <tr>
+                            <th>Scholarship Name</th>
+                            <th>Status</th>
+                            <th class="text-right">Award Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in tracked_scholarships %}
+                            <tr>
+                                <td>{{ entry.scholarship.name }}</td>
+                                <td>
+                                    <span class="status-pill status-{{ entry.status|lower }}">
+                                        {{ entry.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="text-right">${{ entry.scholarship.amount|floatformat:0|intcomma }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="doc-empty">No scholarships saved or tracked yet.</p>
+            {% endif %}
+        </section>
+
+        <!-- 5. Packing Checklist -->
+        <section class="doc-section">
+            <div class="doc-section-header-row">
+                <h2 class="doc-section-title">5. Packing Checklist</h2>
+                {% if total_packing_items > 0 %}
+                    <span class="packing-progress-tag">
+                        {{ packed_items_count }} / {{ total_packing_items }} Packed
+                    </span>
+                {% endif %}
+            </div>
+
+            {% if packing_sections %}
+                <div class="packing-summary-grid">
+                    {% for sec in packing_sections %}
+                        <div class="packing-summary-col">
+                            <h4>{{ sec.title }}</h4>
+                            <ul>
+                                {% for item in sec.items %}
+                                    <li class="{% if item.checked %}item-packed{% endif %}">
+                                        <span class="check-symbol">{% if item.checked %}☑{% else %}☐{% endif %}</span>
+                                        <span>{{ item.name }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="doc-empty">Open the Packing Checklist page to initialize your items.</p>
+            {% endif %}
+        </section>
+
+        <!-- 6. Pre-Departure Action Items & Appointments -->
+        <section class="doc-section">
+            <h2 class="doc-section-title">6. Pre-Departure Action Items &amp; Appointments</h2>
+            <ul class="action-list">
+                <li>
+                    <strong>Advisor Appointments:</strong>
+                    {% if appointments %}
+                        {% for appt in appointments %}
+                            {{ appt.date|date:"M j, Y" }} at {{ appt.time_slot }} with {{ appt.staff_name }}{% if not forloop.last %}; {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        No advisor meetings scheduled yet.
+                    {% endif %}
+                </li>
+                <li>
+                    <strong>Visa &amp; Immigration:</strong>
+                    {% if selected_program and selected_program.host_country == "Japan" %}
+                        Coordinate with host university for Certificate of Eligibility (COE), submit Student Visa application at Japanese consulate, and register residence card within 14 days of arrival.
+                    {% elif selected_program %}
+                        Verify student visa requirements and entry documentation for {{ selected_program.host_country }}.
+                    {% else %}
+                        Select a destination country to review visa steps.
+                    {% endif %}
+                </li>
+            </ul>
+        </section>
+    </div>
+</div>
+{% endblock %}

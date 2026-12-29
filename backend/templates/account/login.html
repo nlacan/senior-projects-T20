@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Log in — PackAbroad{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/AuthForm.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card">
+        <h2>Log in</h2>
+        <form method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+            {% if request.GET.next %}
+                <input type="hidden" name="next" value="{{ request.GET.next }}">
+            {% endif %}
+            <div class="auth-field">
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Email"
+                    value="{{ email }}"
+                    required
+                >
+            </div>
+            <div class="auth-field">
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Password"
+                    required
+                >
+            </div>
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="auth-error">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+            <button type="submit" class="auth-button">Log in</button>
+        </form>
+        <p class="auth-footer">
+            Need an account? <a href="{% url 'register' %}">Register</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

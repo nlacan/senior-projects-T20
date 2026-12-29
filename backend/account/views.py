@@ -1,110 +1,325 @@
-from django.http import Http404
-from django.contrib.auth import get_user_model, authenticate, login
-from rest_framework import generics, status
-from .serializers import UserSerializer, StudentProfileSerializer
-from rest_framework.permissions import IsAuthenticated, AllowAny
+from django.contrib import messages
+from django.contrib.auth import get_user_model, authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError
+from django.shortcuts import redirect, render
+from django.urls import NoReverseMatch, reverse
+from django.utils.http import url_has_allowed_host_and_scheme
+from decimal import Decimal, InvalidOperation
+from django.utils.dateparse import parse_date
+from django.db.models import Q
+from django.utils import timezone
+
+from advisor.models import AdvisorAppointment
+from program.models import BudgetItem, PackingItem, ScholarshipStatus, StudyAbroadProgram
 from .models import StudentProfile
-from rest_framework.exceptions import ValidationError
-from django.db import transaction, IntegrityError
-from rest_framework.response import Response
-from rest_framework.views import APIView
-from django.shortcuts import get_object_or_404
-from program.models import StudyAbroadProgram
-from program.serializers import ProgramSerializer
-from rest_framework_simplejwt.tokens import RefreshToken
 
 User = get_user_model()
 
+DEFAULT_INCOMPLETE_SECTIONS =[
+    "Profile details",
+    "Program Selection",
+    "Visa Application",
+    "Budget Review",
+    "Scholarship Application",
+    "Housing Planner",
+    "Flight Booking",
+    "Health Insurance Form",
+    "Packing Checklist",
+]
 
-class TokenAndSessionLoginView(APIView):
-    permission_classes = [AllowAny]
+PACKING_CATEGORIES = [
+    "Documents",
+    "Clothing",
+    "Toiletries",
+    "Electronics",
+    "Miscellaneous",
+    "Personal Items",
+]
 
-    def post(self, request):
-        email = request.data.get("email")
-        password = request.data.get("password")
 
+def home_view(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+    return render(request, "account/home.html")
+
+def login_view(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+
+    email = ""
+    if request.method == "POST":
+        email = request.POST.get("email", "").strip().lower()
+        password = request.POST.get("password", "")
+
+        # Works for custom User models with USERNAME_FIELD = "email"
+        # and standard backends expecting username=.
         user = authenticate(request, email=email, password=password)
-        if not user:
-            return Response({"detail": "Invalid credentials"}, status=401)
+        if user is None:
+            user = authenticate(request, username=email, password=password)
 
-        login(request, user)
+        if user is not None:
+            login(request, user)
+            next_url = request.POST.get("next") or request.GET.get("next")
+            if next_url and url_has_allowed_host_and_scheme(
+                url=next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                return redirect(next_url)
+            return redirect("dashboard")
 
-        refresh = RefreshToken.for_user(user)
-        return Response({
-            "access": str(refresh.access_token),
-            "refresh": str(refresh),
+        messages.error(request, "Invalid email or password.")
+
+    return render(request, "account/login.html", {"email": email})
+
+
+def register_view(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+
+    email = ""
+    if request.method == "POST":
+        email = request.POST.get("email", "").strip().lower()
+        password = request.POST.get("password", "")
+
+        if len(password) < 8:
+            messages.error(request, "Password must be at least 8 characters.")
+            return render(request, "account/register.html", {"email": email})
+
+        username_field = getattr(User, "USERNAME_FIELD", "username")
+        create_kwargs = {"password": password}
+
+        if username_field == "email":
+            create_kwargs["email"] = email
+        else:
+            create_kwargs[username_field] = email
+            if any(f.name == "email" for f in User._meta.fields):
+                create_kwargs["email"] = email
+
+        try:
+            user = User.objects.create_user(**create_kwargs)
+        except IntegrityError:
+            messages.error(request, "An account with that email already exists.")
+            return render(request, "account/register.html", {"email": email})
+
+        authenticated_user = authenticate(request, email=email, password=password) or authenticate(
+            request, username=email, password=password
+        )
+        login(request, authenticated_user or user)
+
+        try:
+            return redirect("create_profile")
+        except NoReverseMatch:
+            return redirect("dashboard")
+
+    return render(request, "account/register.html", {"email": email})
+
+
+@login_required(login_url="login")
+def logout_view(request):
+    if request.method == "POST":
+        logout(request)
+        return redirect("home")
+    return redirect("dashboard")
+
+@login_required(login_url="login")
+@login_required(login_url="login")
+def create_profile_view(request):
+    profile, _ = StudentProfile.objects.get_or_create(user=request.user)
+    field_names = {f.name for f in StudentProfile._meta.fields}
+
+    values = {
+        "first_name": request.user.first_name or "",
+        "last_name": request.user.last_name or "",
+        "dob": "",
+        "major": getattr(profile, "major", "") or "",
+        "gpa": "",
+        "home_country": "",
+    }
+
+    prefs = getattr(profile, "preferences", None)
+    if isinstance(prefs, dict):
+        values["dob"] = prefs.get("dob") or ""
+        if prefs.get("gpa") is not None:
+            values["gpa"] = str(prefs.get("gpa"))
+        values["home_country"] = prefs.get("home_country") or ""
+
+    if "dob" in field_names and getattr(profile, "dob", None):
+        values["dob"] = profile.dob.isoformat()
+    if "gpa" in field_names and getattr(profile, "gpa", None) is not None:
+        values["gpa"] = str(profile.gpa)
+    if "home_country" in field_names and getattr(profile, "home_country", None):
+        values["home_country"] = profile.home_country
+
+    if request.method == "POST":
+        first_name = request.POST.get("first_name", "").strip()
+        last_name = request.POST.get("last_name", "").strip()
+        dob_raw = request.POST.get("dob", "").strip()
+        major = request.POST.get("major", "").strip()
+        gpa_raw = request.POST.get("gpa", "").strip()
+        home_country = request.POST.get("home_country", "").strip()
+
+        values.update({
+            "first_name": first_name,
+            "last_name": last_name,
+            "dob": dob_raw,
+            "major": major,
+            "gpa": gpa_raw,
+            "home_country": home_country,
         })
 
-class UserRegisterView(generics.CreateAPIView):
-    serializer_class = UserSerializer
-    permission_classes = [AllowAny]
-    authentication_classes = []
-    
-class UserDetailView(generics.RetrieveAPIView):
-    serializer_class = UserSerializer
-    permission_classes = [IsAuthenticated] 
+        if not first_name or not last_name or not dob_raw or not major:
+            messages.error(request, "Please fill out all required profile fields.")
+            return render(request, "account/create_profile.html", values)
 
-    def get_object(self):
-        return self.request.user
+        parsed_dob = parse_date(dob_raw)
+        gpa_val = None
+        if gpa_raw:
+            try:
+                gpa_val = float(Decimal(gpa_raw))
+            except InvalidOperation:
+                messages.error(request, "Enter a valid GPA.")
+                return render(request, "account/create_profile.html", values)
 
-class StudentProfileCreateView(generics.CreateAPIView):
-    permission_classes = [IsAuthenticated]
-    serializer_class = StudentProfileSerializer
+        request.user.first_name = first_name
+        request.user.last_name = last_name
+        request.user.save(update_fields=["first_name", "last_name"])
 
-    @transaction.atomic
-    def perform_create(self, serializer):
-        if StudentProfile.objects.filter(user=self.request.user).exists():
-            raise ValidationError({"detail": "A student profile already exists for this user."})
-        try:
-            serializer.save(user=self.request.user)
-        except IntegrityError:
-            raise ValidationError({"detail": "A student profile already exists for this user."})
+        update_fields = []
+        if "major" in field_names:
+            profile.major = major
+            update_fields.append("major")
+        if "dob" in field_names and parsed_dob:
+            profile.dob = parsed_dob
+            update_fields.append("dob")
+        if "gpa" in field_names:
+            profile.gpa = gpa_val
+            update_fields.append("gpa")
+        if "home_country" in field_names:
+            profile.home_country = home_country
+            update_fields.append("home_country")
+        if "preferences" in field_names:
+            next_prefs = dict(prefs) if isinstance(prefs, dict) else {}
+            next_prefs.update({
+                "dob": dob_raw,
+                "gpa": gpa_val,
+                "home_country": home_country,
+            })
+            profile.preferences = next_prefs
+            update_fields.append("preferences")
 
-class StudentProfileRetrieveUpdateView(generics.RetrieveUpdateAPIView):
-    permission_classes = [IsAuthenticated]
-    serializer_class = StudentProfileSerializer
+        if update_fields:
+            profile.save(update_fields=update_fields)
 
-    def get_object(self):
-        try:
-            return StudentProfile.objects.select_related("user").get(user=self.request.user)
-        except StudentProfile.DoesNotExist:
-            raise Http404("Student profile not found.")
+        messages.success(request, "Profile saved.")
+        return redirect("dashboard")
+
+    return render(request, "account/create_profile.html", values)
 
 
-class WishlistItemView(APIView):
-    permission_classes = [IsAuthenticated]
+@login_required(login_url="login")
+def dashboard_view(request):
+    profile = getattr(request.user, "studentprofile", None)
+    favorite_program = getattr(profile, "favorite_program", None) if profile else None
 
-    def _get_profile(self, user):
-        return get_object_or_404(
-            StudentProfile.objects.select_related("user", "favorite_program").prefetch_related(
-                "wishlist_programs",
-            ),
-            user=user,
+    first_name = (
+        getattr(profile, "first_name", None)
+        or getattr(request.user, "first_name", None)
+        or "User"
+    )
+
+    context = {
+        "first_name": first_name,
+        "favorite_program": favorite_program,
+        "days_until_study_abroad": 0,
+        "upcoming_meetings": "None scheduled",
+        "incomplete_sections": DEFAULT_INCOMPLETE_SECTIONS,
+    }
+    return render(request, "account/dashboard.html", context)
+
+@login_required(login_url="login")
+def export_summary_view(request):
+    profile, _ = StudentProfile.objects.get_or_create(user=request.user)
+    selected_program = profile.favorite_program
+
+    prefs = profile.preferences if isinstance(getattr(profile, "preferences", None), dict) else {}
+    dob_val = getattr(profile, "dob", None) or prefs.get("dob") or "Not provided"
+    major_val = getattr(profile, "major", None) or "Not provided"
+    gpa_val = getattr(profile, "gpa", None)
+    if gpa_val is None:
+        gpa_val = prefs.get("gpa")
+    home_country_val = getattr(profile, "home_country", None) or prefs.get("home_country") or "Not provided"
+
+    wishlisted_programs = []
+    if hasattr(profile, "wishlist_programs"):
+        qs = profile.wishlist_programs.all()
+        if selected_program:
+            qs = qs.exclude(pk=selected_program.pk)
+        wishlisted_programs = list(qs)
+
+    budget_items = []
+    budget_total = Decimal("0")
+    tracked_scholarships = []
+    received_total = Decimal("0")
+    out_of_pocket = Decimal("0")
+
+    if selected_program:
+        budget_items = list(BudgetItem.objects.filter(program=selected_program))
+        budget_total = sum((Decimal(item.amount) for item in budget_items), Decimal("0"))
+
+        tracked_scholarships = list(
+            ScholarshipStatus.objects.filter(student=request.user)
+            .filter(Q(scholarship__program=selected_program) | Q(scholarship__program__isnull=True))
+            .select_related("scholarship")
+            .order_by("-scholarship__amount", "scholarship__name")
         )
 
-    def post(self, request, program_id):
-        profile = self._get_profile(request.user)
-        program = get_object_or_404(StudyAbroadProgram, pk=program_id)
-        profile.wishlist_programs.add(program)
-        serializer = StudentProfileSerializer(profile)
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-    def delete(self, request, program_id):
-        profile = self._get_profile(request.user)
-        program = get_object_or_404(StudyAbroadProgram, pk=program_id)
-        profile.wishlist_programs.remove(program)
-        serializer = StudentProfileSerializer(profile)
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-class WishlistListView(generics.ListAPIView):
-    serializer_class = ProgramSerializer
-    permission_classes = [IsAuthenticated]
-
-    def get_queryset(self):
-        profile = get_object_or_404(
-            StudentProfile.objects.select_related("user", "favorite_program").prefetch_related(
-                "wishlist_programs",
+        received_total = sum(
+            (
+                Decimal(entry.scholarship.amount)
+                for entry in tracked_scholarships
+                if entry.status == ScholarshipStatus.Status.RECEIVED
             ),
-            user=self.request.user,
+            Decimal("0"),
         )
-        return profile.wishlist_programs.all()
+        out_of_pocket = max(budget_total - received_total, Decimal("0"))
+
+    packing_sections = []
+    total_packing_items = 0
+    packed_items_count = 0
+
+    if selected_program:
+        all_packing = list(PackingItem.objects.filter(user=request.user, program=selected_program))
+        total_packing_items = len(all_packing)
+        packed_items_count = sum(1 for item in all_packing if item.checked)
+
+        for cat in PACKING_CATEGORIES:
+            cat_items = [item for item in all_packing if item.category == cat]
+            if cat_items:
+                packing_sections.append({"title": cat, "items": cat_items})
+
+    appointments = list(
+        AdvisorAppointment.objects.filter(student=request.user).order_by("date", "time_slot")
+    )
+
+    context = {
+        "profile": profile,
+        "dob_val": dob_val,
+        "major_val": major_val,
+        "gpa_val": gpa_val if gpa_val is not None else "Not provided",
+        "home_country_val": home_country_val,
+        "selected_program": selected_program,
+        "wishlisted_programs": wishlisted_programs,
+        "budget_items": budget_items,
+        "budget_total": budget_total,
+        "tracked_scholarships": tracked_scholarships,
+        "received_total": received_total,
+        "out_of_pocket": out_of_pocket,
+        "packing_sections": packing_sections,
+        "total_packing_items": total_packing_items,
+        "packed_items_count": packed_items_count,
+        "appointments": appointments,
+        "generated_date": timezone.localdate(),
+    }
+    return render(request, "account/export_pdf.html", context)

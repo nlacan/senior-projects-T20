@@ -1,0 +1,110 @@
+{%  extends "layout.html" %}
+{% load static %}
+
+{% block title %}Book Appointment{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/BookAppointment.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="appointment-page">
+    <h1 class="page-title">Book Advisor Appointment</h1>
+
+    <div class="booking-layout">
+        <!-- Left Column: Calendar Card -->
+        <section class="layout-panel calendar-card" aria-label="Select Date">
+            <div class="panel-header calendar-header">
+                <a
+                    href="?year={{ prev_year }}&month={{ prev_month }}&day=1&staff={{ selected_staff }}"
+                        class="month-nav"
+                        aria-label="Previous Month"
+                    >&lt;</a>
+                <span class="calendar-month">{{ month_label }}</span>
+                <a
+                    href="?year={{ next_year }}&month={{ next_month }}&day=1&staff={{ selected_staff }}"
+                    class="month-nav"
+                    aria-label="Next Month"
+                >&gt;</a>
+            </div>
+
+            <div class="calendar-body">
+                <div class="weekdays-row">
+                    <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+                </div>
+
+                <div class="days-grid">
+                    {% for week in month_days %}
+                        {% for d in week %}
+                            {% if d.month == month %}
+                                <a
+                                    href="?year={{ d.year }}&month={{ d.month }}&day={{ d.day }}&staff={{ selected_staff }}"
+                                    class="calendar-day {% if d.month != month %}outside-month{% endif %} {% if d == selected_date %}selected{% endif %}"
+                                >
+                                    {{ d.day }}
+                                </a>
+                            {% else %}
+                                <span class="calendar-day outside-month">{{ d.day }}</span>
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Time Slot & Staff Selection -->
+        <section class="layout-panel slots-card" aria-label="Select Available Time">
+            <div class="panel-header">Select Available Time:</div>
+
+            <div class="slots-body">
+                <p class="selected-date-banner">
+                    Selected Date: <strong>{{ selected_date|date:"F j, Y" }}</strong>
+                </p>
+
+                <!-- Staff Filter Form (GET reload) -->
+                <form method="get" class="staff-filter-row">
+                    <input type="hidden" name="year" value="{{ year }}">
+                    <input type="hidden" name="month" value="{{ month }}">
+                    <input type="hidden" name="day" value="{{ selected_date.day }}">
+
+                    <label for="staff-select" class="staff-filter-label">Filter By Staff:</label>
+                    <div class="staff-select-wrapper">
+                        <span class="staff-dot" aria-hidden="true"></span>
+                        <select id="staff-select" name="staff" class="staff-select" onchange="this.form.submit()">
+                            {% for staff in staff_list %}
+                                <option value="{{ staff }}" {% if staff == selected_staff %}selected{% endif %}>
+                                    {{ staff }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </form>
+
+                <!-- Booking Form (POST submit) -->
+                <form method="post" class="booking-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="selected_date" value="{{ selected_date_iso }}">
+                    <input type="hidden" name="selected_staff" value="{{ selected_staff }}">
+
+                    <div class="time-slots-grid">
+                        {% for slot in time_slots %}
+                            <label class="time-slot-option">
+                                <input type="radio" name="selected_time" value="{{ slot }}" required>
+                                <span class="time-slot-btn">{{ slot }}</span>
+                            </label>
+                        {% empty %}
+                            <p class="empty-note">No available times for this date.</p>
+                        {% endfor %}
+                    </div>
+
+                    {% if time_slots %}
+                        <button type="submit" class="book-appointment-submit">
+                            Book Appointment
+                        </button>
+                    {% endif %}
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Welcome — PackAbroad{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/Home.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="home-page">
+    <div class="home-card">
+        <h1>Welcome to PackAbroad!</h1>
+        <div class="home-links">
+            <a href="{% url 'register' %}" class="home-button">Register</a>
+            <a href="{% url 'login' %}" class="home-button home-button-secondary">Login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

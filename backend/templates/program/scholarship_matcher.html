@@ -1,0 +1,120 @@
+{% extends "layout.html" %}
+{% load static humanize %}
+
+{% block title %}Scholarship Matcher{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/ScholarshipMatcher.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="scholarship-page">
+    {% if not program %}
+        <p class="empty-note">Select a program in the Programs List first.</p>
+        <a href="{% url 'programList' %}" class="layout-button" style="text-decoration: none; display: inline-block; margin-top: 1rem;">
+            Select a Program
+        </a>
+    {% else %}
+        <h2 class="page-title">Scholarship Matcher</h2>
+        <p class="program-subtitle">Matches for {{ program.title }}</p>
+
+        <!-- Saved Scholarships Box -->
+        <div class="section-box">
+            <div class="section-header-bar">Saved Scholarships</div>
+            <div class="scholarship-list">
+                {% if not saved_scholarships %}
+                    <p class="empty-note">No saved scholarships yet.</p>
+                {% else %}
+                    {% for item in saved_scholarships %}
+                        <div class="scholarship-card">
+                            <div class="scholarship-info">
+                                <h3>{{ item.scholarship.name }}</h3>
+                                {% if item.scholarship.description %}
+                                    <p class="scholarship-description">{{ item.scholarship.description }}</p>
+                                {% endif %}
+                                <p class="scholarship-meta">
+                                    ${{ item.scholarship.amount|floatformat:0|intcomma }}
+                                    {% if item.scholarship.deadline %} — Due {{ item.scholarship.deadline }}{% endif %}
+                                </p>
+                            </div>
+
+                            <div class="scholarship-actions">
+                                <form method="POST" style="margin: 0;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="update_status">
+                                    <input type="hidden" name="scholarship_id" value="{{ item.scholarship.id }}">
+                                    <select name="status" onchange="this.form.submit()">
+                                        {% for value, label in status_choices %}
+                                            <option value="{{ value }}" {% if item.status == value %}selected{% endif %}>
+                                                {{ label }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </form>
+
+                                <form method="POST" style="margin: 0;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="remove">
+                                    <input type="hidden" name="scholarship_id" value="{{ item.scholarship.id }}">
+                                    <button type="submit" class="remove-button">Remove</button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- All Scholarships Box -->
+        <div class="section-box">
+            <div class="section-header-bar">All Scholarships</div>
+            <div class="scholarship-list">
+                {% if not available_scholarships %}
+                    <p class="empty-note">You've saved every scholarship for this program!</p>
+                {% else %}
+                    {% for s in available_scholarships %}
+                        <div class="scholarship-card">
+                            <div class="scholarship-info">
+                                <h3>{{ s.name }}</h3>
+                                {% if s.description %}
+                                    <p class="scholarship-description">{{ s.description }}</p>
+                                {% endif %}
+                                <p class="scholarship-meta">
+                                    ${{ s.amount|floatformat:0|intcomma }}
+                                    {% if s.deadline %} — Due {{ s.deadline }}{% endif %}
+                                </p>
+                                {% if not s.link %}
+                                    <p class="scholarship-meta no-link-note">No online application — contact your department</p>
+                                {% endif %}
+                            </div>
+
+                            <div class="scholarship-actions">
+                                {% if s.link %}
+                                    <a href="{{ s.link }}" target="_blank" rel="noopener noreferrer" class="apply-button" style="text-decoration: none; text-align: center;">
+                                        Apply
+                                    </a>
+                                {% else %}
+                                    <button
+                                        type="button"
+                                        class="apply-button"
+                                        onclick="alert('This scholarship has no online application. Contact your department directly to apply.')"
+                                    >
+                                        Details
+                                    </button>
+                                {% endif %}
+
+                                <form method="POST" style="margin: 0;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="save">
+                                    <input type="hidden" name="scholarship_id" value="{{ s.id }}">
+                                    <button type="submit" class="save-button" style="width: 100%;">Save</button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

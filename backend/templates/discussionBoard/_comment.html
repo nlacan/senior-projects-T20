@@ -1,0 +1,33 @@
+<div class="comment-item" style="margin-left: {% if depth > 0 %}1.25rem{% else %}0{% endif %};">
+    <div class="comment-header">
+        <span class="comment-author">{{ comment.author.email }}</span>
+        <a href="?reply_to={{ comment.id }}#comment-{{ comment.id }}" class="reply-link">
+            Reply
+        </a>
+    </div>
+    <p class="comment-body" id="comment-{{ comment.id }}">{{ comment.body }}</p>
+
+    {% if reply_to == comment.id %}
+        <form method="POST" class="compose-row reply-row">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="comment">
+            <input type="hidden" name="post_id" value="{{ post.id }}">
+            <input type="hidden" name="parent_id" value="{{ comment.id }}">
+            <input
+                type="text"
+                name="body"
+                placeholder="Reply to {{ comment.author.email }}..."
+                autofocus
+                required
+            >
+            <button type="submit" class="post-button">Reply</button>
+            <a href="{% url 'discussionBoard' %}" class="cancel-reply-button" style="text-decoration: none;">
+                Cancel
+            </a>
+        </form>
+    {% endif %}
+
+    {% for reply in comment.nested_replies %}
+        {% include "discussionBoard/_comment.html" with comment=reply post=post reply_to=reply_to depth=1 %}
+    {% endfor %}
+</div>

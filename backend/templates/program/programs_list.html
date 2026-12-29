@@ -1,0 +1,158 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Programs — PackAbroad{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/ProgramsList.css' %}">
+{% endblock %}
+
+{% block header %}{% endblock %}
+
+{% block content %}
+<div class="programs-page">
+    <h2 class="page-title">Study Abroad Programs</h2>
+
+    <div class="section-box planned-section {% if is_selecting %}is-selecting{% endif %}">
+        <div class="section-header-bar">Selected Program</div>
+        {% if selected_program %}
+            <div class="program-card">
+                <h3><a href="{% url 'programDetail' selected_program.pk %}">{{ selected_program.title }}</a></h3>
+                <p>{{ selected_program.host_country }} — {{ selected_program.term }}</p>
+                <p>Estimated cost: ${{ selected_program.tuition_cost|default:0|floatformat:0 }}</p>
+            </div>
+        {% endif %}
+        {% if not is_selecting %}
+            <a class="plan-action-button" href="?selecting=1">
+                {% if selected_program %}Change Program{% else %}Select a Program{% endif %}
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="section-box wishlist-section">
+        <div class="section-header-bar">Wishlist</div>
+        {% if not wishlist_programs %}
+            <p class="empty-note">No wishlisted programs yet.</p>
+        {% else %}
+            <div class="programs-grid">
+                {% for program in wishlist_programs %}
+                    <div class="program-card">
+                        <div class="program-card-header">
+                            <div>
+                                <h3><a href="{% url 'programDetail' program.pk %}">{{ program.title }}</a></h3>
+                                <p>{{ program.host_country }} — {{ program.term }}</p>
+                                <p>Estimated cost: ${{ program.tuition_cost|default:0|floatformat:0 }}</p>
+                            </div>
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="toggle_wishlist">
+                                <input type="hidden" name="program_id" value="{{ program.pk }}">
+                                <button type="submit" class="wishlist-heart">♥</button>
+                            </form>
+                        </div>
+                        {% if is_selecting %}
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="select_program">
+                                <input type="hidden" name="program_id" value="{{ program.pk }}">
+                                <button type="submit" class="select-button">Select</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="section-box all-programs-section">
+        <div class="section-header-bar all-programs-header">
+            All Programs
+            <a class="filter-toggle-inline" href="?filters={% if show_filters %}0{% else %}1{% endif %}">
+                {% if show_filters %}Hide Filters{% else %}Filters{% endif %}
+            </a>
+        </div>
+
+        {% if show_filters %}
+            <form method="get" class="filter-panel">
+                <div class="filter-field">
+                    <label for="country-filter">Country</label>
+                    <select id="country-filter" name="country">
+                        <option value="">All Countries</option>
+                        {% for c in unique_countries %}
+                            <option value="{{ c }}" {% if country == c %}selected{% endif %}>{{ c }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="university-filter">University</label>
+                    <input id="university-filter" type="text" name="university" placeholder="e.g. Japan" value="{{ university }}">
+                </div>
+                <div class="filter-field">
+                    <label for="semester-filter">Semester</label>
+                    <select id="semester-filter" name="semester">
+                        <option value="">Any Semester</option>
+                        <option value="Spring" {% if semester == "Spring" %}selected{% endif %}>Spring</option>
+                        <option value="Summer" {% if semester == "Summer" %}selected{% endif %}>Summer</option>
+                        <option value="Fall" {% if semester == "Fall" %}selected{% endif %}>Fall</option>
+                        <option value="Winter" {% if semester == "Winter" %}selected{% endif %}>Winter</option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="cost-filter">Max Cost ($)</label>
+                    <input id="cost-filter" type="number" name="max_cost" placeholder="e.g. 12000" value="{{ max_cost }}">
+                </div>
+                <div class="filter-actions">
+                    <button type="submit">Apply Filters</button>
+                    <a href="{{ clear_url }}" class="filter-clear">Clear</a>
+                </div>
+            </form>
+        {% endif %}
+
+        <div class="programs-grid">
+            {% if not remaining_programs %}
+                <p class="empty-note">You've wishlisted or selected every program!</p>
+            {% elif not filtered_programs %}
+                <p>No programs match your filters.</p>
+            {% else %}
+                {% for program in filtered_programs %}
+                    <div class="program-card">
+                        <div class="program-card-header">
+                            <div>
+                                <h3><a href="{% url 'programDetail' program.pk %}">{{ program.title }}</a></h3>
+                                <p>{{ program.host_country }} — {{ program.term }}</p>
+                                <p>Estimated cost: ${{ program.tuition_cost|default:0|floatformat:0 }}</p>
+                            </div>
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="toggle_wishlist">
+                                <input type="hidden" name="program_id" value="{{ program.pk }}">
+                                <button type="submit" class="wishlist-heart">
+                                    {% if program.pk in wishlist_ids %}♥{% else %}♡{% endif %}
+                                </button>
+                            </form>
+                        </div>
+                        {% if is_selecting %}
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="select_program">
+                                <input type="hidden" name="program_id" value="{{ program.pk }}">
+                                <button type="submit" class="select-button">Select</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+
+    <a href="{% url 'dashboard' %}" class="back-button">← Dashboard</a>
+
+    {% if is_selecting %}
+        <div class="cancel-bar">
+            <a href="{% url 'programList' %}">Cancel</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block navigation %}{% endblock %}

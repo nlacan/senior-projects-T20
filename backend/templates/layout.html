@@ -27,43 +27,48 @@
 
     <!-- Shared header -->
     {% block header %}
-    <header class="layout-header">
+        {% if user.is_authenticated %}
+            <header class="layout-header">
 
-        <div></div>
-        
-        <!-- Greeting for the current user -->
-        <div class ="header-title">
-            {% block greeting %}
-                {% if user.is_authenticated %}
-                    Hello, {{ user.first_name|default:"User" }}
-                {% else %}
-                    Hello, Guest
-                {% endif %}
-            {% endblock %}
-        </div>
+                <div></div>
+            
+                <!-- Greeting for the current user -->
+                <div class ="header-title">
+                    {% block greeting %}
+                            Hello, {{ user.first_name|default:"User" }}
+                    {% endblock %}
+                </div>
 
-        <!-- Optional header buttons-->
-        <div class = "header-actions">
-            {% block header_actions %}
-            {% endblock %}
-        </div>
-        
-    </header>
+            <!-- Optional header buttons-->
+            <div class = "header-actions">
+                {% block header_actions %}
+                {% endblock %}
+            </div>
+            
+            </header>
+        {% endif %}
     {% endblock %}
+
     <!-- Content for individual pages -->
     <main class ="layout-content">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="message {{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
         {% block content %}
         {% endblock %}
     </main>
 
        <!-- Shared back navigation -->
-        <!--TEMP REPLACE WHEN WE SWTICH TO TEMPLATES-->
     {% block navigation %}
-        <div class="layout-navigation">
-            <a href="http://127.0.0.1:5173/dashboard" class="back-button">
-                ← Dashboard
-            </a>
-        </div>
+        {% if user.is_authenticated %}
+            <div class="layout-navigation">
+                <a href="{% url 'dashboard' %}" class="back-button">← Dashboard</a>
+            </div>
+        {% endif %}
     {% endblock %}
 
     {% block extra_js %}

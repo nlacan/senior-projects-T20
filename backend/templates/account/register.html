@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Register — PackAbroad{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/AuthForm.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card">
+        <h2>Register</h2>
+        <form method="post" action="{% url 'register' %}">
+            {% csrf_token %}
+            <div class="auth-field">
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Email"
+                    value="{{ email }}"
+                    required
+                >
+            </div>
+            <div class="auth-field">
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Password (at least 8 characters)"
+                    minlength="8"
+                    required
+                >
+            </div>
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="auth-error">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+            <button type="submit" class="auth-button">Register</button>
+        </form>
+        <p class="auth-footer">
+            Already have an account? <a href="{% url 'login' %}">Log in</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
