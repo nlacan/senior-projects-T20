@@ -15,6 +15,10 @@ from datetime import timedelta
 from dotenv import load_dotenv
 import os
 
+# make the clickable link when resetting password clean
+import quopri
+from django.core.mail.backends.console import EmailBackend as ConsoleEmailBackend
+
 load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -156,12 +160,19 @@ STATICFILES_DIRS = [
 ]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+class CleanConsoleEmailBackend(ConsoleEmailBackend):
+    def write_message(self, message):
+        raw = message.message().as_bytes()
+        decoded = quopri.decodestring(raw).decode("utf-8", errors="replace")
+        self.stream.write(decoded + "\n")
+        self.stream.write("-" * 79 + "\n")
+
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
 MAILERS = {
     'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        'BACKEND': 'backend.settings.CleanConsoleEmailBackend',
     },
 }
 

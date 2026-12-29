@@ -4,7 +4,7 @@
 {% block title %}Log in — PackAbroad{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/AuthForm.css' %}">
+    <link rel="stylesheet" href="{% static 'css/AuthForm.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -33,15 +33,13 @@
                     required
                 >
             </div>
-            {% if messages %}
-                {% for message in messages %}
-                    <p class="auth-error">{{ message }}</p>
-                {% endfor %}
-            {% endif %}
             <button type="submit" class="auth-button">Log in</button>
         </form>
         <p class="auth-footer">
             Need an account? <a href="{% url 'register' %}">Register</a>
+        </p>
+        <p class="auth-footer">
+            <a href="{% url 'password_reset' %}">Forgot your password?</a>
         </p>
     </div>
 </div>
